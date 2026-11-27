@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+*.pyo
+
+# 真实数据与生成物（仓库只保留脱敏样本）
+/index.json
+/INDEX.md
+/manual.json
+/index.qingliu-pending.json
+*.bak*
+config.machine.json
+*.log
+*.err
+
+# 本机环境
+.venv/
+venv/

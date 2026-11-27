@@ -1,0 +1,75 @@
+{
+ "schema": 1,
+ "tool": "ki.py",
+ "generated_at": "2026-11-14T14:06:44+08:00",
+ "mode": "sample",
+ "limit_per_source": 8,
+ "sources": {
+  "skills": {
+   "enabled": true,
+   "available": 8,
+   "full_count": 8,
+   "collected": 8,
+   "errors": [],
+   "elapsed_s": 0.1,
+   "root": "C:\\Users\\<user>\\.agents\\skills",
+   "truncated": 0
+  },
+  "repos": {
+   "enabled": true,
+   "available": 6,
+   "full_count": 6,
+   "collected": 6,
+   "errors": [],
+   "elapsed_s": 1.2,
+   "roots": [
+    "<code-root>",
+    "<workspace>\\repos"
+   ],
+   "truncated": 0
+  },
+  "feishu": {
+   "enabled": true,
+   "available": 8,
+   "full_count": 8,
+   "collected": 8,
+   "errors": [],
+   "elapsed_s": 2.4,
+   "spaces": 1,
+   "nodes": 8,
+   "truncated": 0
+  },
+  "zspace": {
+   "enabled": true,
+   "available": 8,
+   "full_count": 8,
+   "collected": 8,
+   "errors": [],
+   "elapsed_s": 0.6,
+   "root": "/public",
+   "depth": 2,
+   "scanned": 8,
+   "skipped": 0,
+   "limit_hit": false,
+   "truncated": 0
+  },
+  "local": {
+   "enabled": true,
+   "available": 8,
+   "full_count": 8,
+   "collected": 8,
+   "errors": [],
+   "elapsed_s": 0.1,
+   "scanned": 8,
+   "roots": [
+    "<workspace>\\docs",
+    "$DSH_HOME"
+   ],
+   "truncated": 0
+  }
+ },
+ "environment": {
+  "platform": "Windows",
+  "python": "3.12"
+ }
+}

@@ -1,0 +1,875 @@
+{
+ "schema": 1,
+ "tool": "ki.py",
+ "generated_at": "2026-11-14T14:06:44+08:00",
+ "mode": "sample",
+ "limit_per_source": 8,
+ "sources": {
+  "skills": {
+   "enabled": true,
+   "available": 8,
+   "full_count": 8,
+   "collected": 8,
+   "errors": [],
+   "elapsed_s": 0.1,
+   "root": "C:\\Users\\<user>\\.agents\\skills",
+   "truncated": 0
+  },
+  "repos": {
+   "enabled": true,
+   "available": 6,
+   "full_count": 6,
+   "collected": 6,
+   "errors": [],
+   "elapsed_s": 1.2,
+   "roots": [
+    "<code-root>",
+    "<workspace>\\repos"
+   ],
+   "truncated": 0
+  },
+  "feishu": {
+   "enabled": true,
+   "available": 8,
+   "full_count": 8,
+   "collected": 8,
+   "errors": [],
+   "elapsed_s": 2.4,
+   "spaces": 1,
+   "nodes": 8,
+   "truncated": 0
+  },
+  "zspace": {
+   "enabled": true,
+   "available": 8,
+   "full_count": 8,
+   "collected": 8,
+   "errors": [],
+   "elapsed_s": 0.6,
+   "root": "/public",
+   "depth": 2,
+   "scanned": 8,
+   "skipped": 0,
+   "limit_hit": false,
+   "truncated": 0
+  },
+  "local": {
+   "enabled": true,
+   "available": 8,
+   "full_count": 8,
+   "collected": 8,
+   "errors": [],
+   "elapsed_s": 0.1,
+   "scanned": 8,
+   "roots": [
+    "<workspace>\\docs",
+    "$DSH_HOME"
+   ],
+   "truncated": 0
+  }
+ },
+ "entries": [
+  {
+   "id": "skills:c855f7c9f49b",
+   "source": "skills",
+   "kind": "skill",
+   "title": "code-review",
+   "summary": "对改动做结构化评审：按风险排序问题，给出可执行的修复建议。",
+   "locator": "C:\\Users\\<user>\\.agents\\skills\\code-review",
+   "url": null,
+   "tags": [
+    "示例域",
+    "scripts"
+   ],
+   "updated_at": "2026-11-14T14:06:44+08:00",
+   "size": null,
+   "content_hash": "ef53d8e913c21c3c",
+   "extra": {
+    "dir": "code-review",
+    "domain": "示例域",
+    "has_scripts": true
+   },
+   "first_seen": "2026-11-14T14:06:44+08:00",
+   "last_seen": "2026-11-14T14:06:44+08:00"
+  },
+  {
+   "id": "skills:d454201fad31",
+   "source": "skills",
+   "kind": "skill",
+   "title": "pdf-export",
+   "summary": "把 Markdown 或 HTML 按模板导出成单页 PDF，含页边距与字体检查。",
+   "locator": "C:\\Users\\<user>\\.agents\\skills\\pdf-export",
+   "url": null,
+   "tags": [
+    "示例域",
+    "scripts"
+   ],
+   "updated_at": "2026-11-14T14:06:44+08:00",
+   "size": null,
+   "content_hash": "d47f26914e976cd4",
+   "extra": {
+    "dir": "pdf-export",
+    "domain": "示例域",
+    "has_scripts": true
+   },
+   "first_seen": "2026-11-14T14:06:44+08:00",
+   "last_seen": "2026-11-14T14:06:44+08:00"
+  },
+  {
+   "id": "skills:1bb1c599401c",
+   "source": "skills",
+   "kind": "skill",
+   "title": "image-compress",
+   "summary": "批量压缩图片并按长边限制尺寸，保留原图备份。",
+   "locator": "C:\\Users\\<user>\\.agents\\skills\\image-compress",
+   "url": null,
+   "tags": [
+    "示例域",
+    "scripts"
+   ],
+   "updated_at": "2026-11-14T14:06:44+08:00",
+   "size": null,
+   "content_hash": "ce96de226a81894b",
+   "extra": {
+    "dir": "image-compress",
+    "domain": "示例域",
+    "has_scripts": true
+   },
+   "first_seen": "2026-11-14T14:06:44+08:00",
+   "last_seen": "2026-11-14T14:06:44+08:00"
+  },
+  {
+   "id": "skills:cd6d1d31c9fc",
+   "source": "skills",
+   "kind": "skill",
+   "title": "data-backup",
+   "summary": "把指定目录增量备份到远端，逐文件核对大小与校验和。",
+   "locator": "C:\\Users\\<user>\\.agents\\skills\\data-backup",
+   "url": null,
+   "tags": [
+    "示例域",
+    "scripts"
+   ],
+   "updated_at": "2026-11-14T14:06:44+08:00",
+   "size": null,
+   "content_hash": "0caae54e5eddde8a",
+   "extra": {
+    "dir": "data-backup",
+    "domain": "示例域",
+    "has_scripts": true
+   },
+   "first_seen": "2026-11-14T14:06:44+08:00",
+   "last_seen": "2026-11-14T14:06:44+08:00"
+  },
+  {
+   "id": "skills:ae1de085b488",
+   "source": "skills",
+   "kind": "skill",
+   "title": "link-checker",
+   "summary": "扫描文档里的外链，报告 404、超时与跳转链。",
+   "locator": "C:\\Users\\<user>\\.agents\\skills\\link-checker",
+   "url": null,
+   "tags": [
+    "示例域",
+    "scripts"
+   ],
+   "updated_at": "2026-11-14T14:06:44+08:00",
+   "size": null,
+   "content_hash": "fce03c7c1764e633",
+   "extra": {
+    "dir": "link-checker",
+    "domain": "示例域",
+    "has_scripts": true
+   },
+   "first_seen": "2026-11-14T14:06:44+08:00",
+   "last_seen": "2026-11-14T14:06:44+08:00"
+  },
+  {
+   "id": "skills:2789b33d819b",
+   "source": "skills",
+   "kind": "skill",
+   "title": "note-sync",
+   "summary": "把本地 Markdown 笔记增量同步到知识库。",
+   "locator": "C:\\Users\\<user>\\.agents\\skills\\note-sync",
+   "url": null,
+   "tags": [
+    "示例域",
+    "scripts"
+   ],
+   "updated_at": "2026-11-14T14:06:44+08:00",
+   "size": null,
+   "content_hash": "e9085782635c173b",
+   "extra": {
+    "dir": "note-sync",
+    "domain": "示例域",
+    "has_scripts": true
+   },
+   "first_seen": "2026-11-14T14:06:44+08:00",
+   "last_seen": "2026-11-14T14:06:44+08:00"
+  },
+  {
+   "id": "skills:39eca8ec0e70",
+   "source": "skills",
+   "kind": "skill",
+   "title": "podcast-feed",
+   "summary": "校验播客 RSS 的必填字段与音频可达性。",
+   "locator": "C:\\Users\\<user>\\.agents\\skills\\podcast-feed",
+   "url": null,
+   "tags": [
+    "示例域",
+    "scripts"
+   ],
+   "updated_at": "2026-11-14T14:06:44+08:00",
+   "size": null,
+   "content_hash": "2688d8ee2249dfde",
+   "extra": {
+    "dir": "podcast-feed",
+    "domain": "示例域",
+    "has_scripts": true
+   },
+   "first_seen": "2026-11-14T14:06:44+08:00",
+   "last_seen": "2026-11-14T14:06:44+08:00"
+  },
+  {
+   "id": "skills:00d2b1c6339a",
+   "source": "skills",
+   "kind": "skill",
+   "title": "api-probe",
+   "summary": "按清单探测接口可用性与响应耗时，输出 JSON 报告。",
+   "locator": "C:\\Users\\<user>\\.agents\\skills\\api-probe",
+   "url": null,
+   "tags": [
+    "示例域",
+    "scripts"
+   ],
+   "updated_at": "2026-11-14T14:06:44+08:00",
+   "size": null,
+   "content_hash": "e38d22f9542aabed",
+   "extra": {
+    "dir": "api-probe",
+    "domain": "示例域",
+    "has_scripts": true
+   },
+   "first_seen": "2026-11-14T14:06:44+08:00",
+   "last_seen": "2026-11-14T14:06:44+08:00"
+  },
+  {
+   "id": "repos:9c5b7d805686",
+   "source": "repos",
+   "kind": "repo",
+   "title": "demo-site",
+   "summary": "demo-site · 静态站点：文档首页与搜索。",
+   "locator": "<code-root>\\demo-site",
+   "url": "https://github.com/example/demo-site",
+   "tags": [
+    "github.com",
+    "main"
+   ],
+   "updated_at": "2026-11-14T14:06:44+08:00",
+   "size": null,
+   "content_hash": "3601f9858010d921",
+   "extra": {
+    "remote": "https://github.com/example/demo-site.git",
+    "branch": "main",
+    "last_commit": "docs: update README"
+   },
+   "first_seen": "2026-11-14T14:06:44+08:00",
+   "last_seen": "2026-11-14T14:06:44+08:00"
+  },
+  {
+   "id": "repos:461de3c257ff",
+   "source": "repos",
+   "kind": "repo",
+   "title": "demo-api",
+   "summary": "demo-api · 只读查询接口，返回 JSON。",
+   "locator": "<code-root>\\demo-api",
+   "url": "https://github.com/example/demo-api",
+   "tags": [
+    "github.com",
+    "main"
+   ],
+   "updated_at": "2026-11-14T14:06:44+08:00",
+   "size": null,
+   "content_hash": "cf7b9a2507addbac",
+   "extra": {
+    "remote": "https://github.com/example/demo-api.git",
+    "branch": "main",
+    "last_commit": "docs: update README"
+   },
+   "first_seen": "2026-11-14T14:06:44+08:00",
+   "last_seen": "2026-11-14T14:06:44+08:00"
+  },
+  {
+   "id": "repos:5b17296d9f36",
+   "source": "repos",
+   "kind": "repo",
+   "title": "demo-cli",
+   "summary": "demo-cli · 命令行工具：批量处理与报告。",
+   "locator": "<code-root>\\demo-cli",
+   "url": "https://github.com/example/demo-cli",
+   "tags": [
+    "github.com",
+    "main"
+   ],
+   "updated_at": "2026-11-14T14:06:44+08:00",
+   "size": null,
+   "content_hash": "fb129b3265134137",
+   "extra": {
+    "remote": "https://github.com/example/demo-cli.git",
+    "branch": "main",
+    "last_commit": "docs: update README"
+   },
+   "first_seen": "2026-11-14T14:06:44+08:00",
+   "last_seen": "2026-11-14T14:06:44+08:00"
+  },
+  {
+   "id": "repos:d416a9939ab5",
+   "source": "repos",
+   "kind": "repo",
+   "title": "demo-plugin",
+   "summary": "demo-plugin · 编辑器插件：侧栏面板与快捷动作。",
+   "locator": "<code-root>\\demo-plugin",
+   "url": "https://github.com/example/demo-plugin",
+   "tags": [
+    "github.com",
+    "main"
+   ],
+   "updated_at": "2026-11-14T14:06:44+08:00",
+   "size": null,
+   "content_hash": "e07bcada97d82b85",
+   "extra": {
+    "remote": "https://github.com/example/demo-plugin.git",
+    "branch": "main",
+    "last_commit": "docs: update README"
+   },
+   "first_seen": "2026-11-14T14:06:44+08:00",
+   "last_seen": "2026-11-14T14:06:44+08:00"
+  },
+  {
+   "id": "repos:8b2c8aa4a115",
+   "source": "repos",
+   "kind": "repo",
+   "title": "demo-docs",
+   "summary": "demo-docs · 设计文档与决策记录。",
+   "locator": "<code-root>\\demo-docs",
+   "url": "https://github.com/example/demo-docs",
+   "tags": [
+    "github.com",
+    "main"
+   ],
+   "updated_at": "2026-11-14T14:06:44+08:00",
+   "size": null,
+   "content_hash": "8186f07b55d6d43a",
+   "extra": {
+    "remote": "https://github.com/example/demo-docs.git",
+    "branch": "main",
+    "last_commit": "docs: update README"
+   },
+   "first_seen": "2026-11-14T14:06:44+08:00",
+   "last_seen": "2026-11-14T14:06:44+08:00"
+  },
+  {
+   "id": "repos:3555a33c484d",
+   "source": "repos",
+   "kind": "repo",
+   "title": "demo-agent",
+   "summary": "demo-agent · 任务代理示例：读取输入、产出报告。",
+   "locator": "<code-root>\\demo-agent",
+   "url": "https://github.com/example/demo-agent",
+   "tags": [
+    "github.com",
+    "main"
+   ],
+   "updated_at": "2026-11-14T14:06:44+08:00",
+   "size": null,
+   "content_hash": "a8575df81ba245f9",
+   "extra": {
+    "remote": "https://github.com/example/demo-agent.git",
+    "branch": "main",
+    "last_commit": "docs: update README"
+   },
+   "first_seen": "2026-11-14T14:06:44+08:00",
+   "last_seen": "2026-11-14T14:06:44+08:00"
+  },
+  {
+   "id": "feishu:2dd7c575fd79",
+   "source": "feishu",
+   "kind": "wiki",
+   "title": "产品文档",
+   "summary": "产品文档与需求说明。",
+   "locator": "https://example.feishu.cn/wiki/democ1d0302158d8",
+   "url": "https://example.feishu.cn/wiki/democ1d0302158d8",
+   "tags": [
+    "wiki"
+   ],
+   "updated_at": "2026-11-14T14:06:44+08:00",
+   "size": null,
+   "content_hash": "5d958fceb2c95527",
+   "extra": {},
+   "first_seen": "2026-11-14T14:06:44+08:00",
+   "last_seen": "2026-11-14T14:06:44+08:00"
+  },
+  {
+   "id": "feishu:3b7f7fdc2e8b",
+   "source": "feishu",
+   "kind": "wiki",
+   "title": "项目周报",
+   "summary": "每周进展、风险与下一步。",
+   "locator": "https://example.feishu.cn/wiki/demob2864b244cf4",
+   "url": "https://example.feishu.cn/wiki/demob2864b244cf4",
+   "tags": [
+    "wiki"
+   ],
+   "updated_at": "2026-11-14T14:06:44+08:00",
+   "size": null,
+   "content_hash": "16b2dc47e873c787",
+   "extra": {},
+   "first_seen": "2026-11-14T14:06:44+08:00",
+   "last_seen": "2026-11-14T14:06:44+08:00"
+  },
+  {
+   "id": "feishu:059bcc33e4ba",
+   "source": "feishu",
+   "kind": "wiki",
+   "title": "运营素材库",
+   "summary": "活动素材与文案归档。",
+   "locator": "https://example.feishu.cn/wiki/demo7367ce35f3b2",
+   "url": "https://example.feishu.cn/wiki/demo7367ce35f3b2",
+   "tags": [
+    "wiki"
+   ],
+   "updated_at": "2026-11-14T14:06:44+08:00",
+   "size": null,
+   "content_hash": "1c9a50f6ed143693",
+   "extra": {},
+   "first_seen": "2026-11-14T14:06:44+08:00",
+   "last_seen": "2026-11-14T14:06:44+08:00"
+  },
+  {
+   "id": "feishu:9afab968c4bc",
+   "source": "feishu",
+   "kind": "wiki",
+   "title": "知识库首页",
+   "summary": "知识库导航与索引。",
+   "locator": "https://example.feishu.cn/wiki/demo99f9f30dc240",
+   "url": "https://example.feishu.cn/wiki/demo99f9f30dc240",
+   "tags": [
+    "wiki"
+   ],
+   "updated_at": "2026-11-14T14:06:44+08:00",
+   "size": null,
+   "content_hash": "873e9c2a8a5cb351",
+   "extra": {},
+   "first_seen": "2026-11-14T14:06:44+08:00",
+   "last_seen": "2026-11-14T14:06:44+08:00"
+  },
+  {
+   "id": "feishu:b3b0a39d87f0",
+   "source": "feishu",
+   "kind": "bitable",
+   "title": "内容资产库",
+   "summary": "多维表格 · 表结构演示。",
+   "locator": "https://example.feishu.cn/base/demo8a6772f8be38",
+   "url": "https://example.feishu.cn/base/demo8a6772f8be38",
+   "tags": [
+    "多维表格"
+   ],
+   "updated_at": "2026-11-14T14:06:44+08:00",
+   "size": null,
+   "content_hash": "734886899d1bff65",
+   "extra": {},
+   "first_seen": "2026-11-14T14:06:44+08:00",
+   "last_seen": "2026-11-14T14:06:44+08:00"
+  },
+  {
+   "id": "feishu:9a6dd0a03cd6",
+   "source": "feishu",
+   "kind": "wiki",
+   "title": "技术方案集",
+   "summary": "架构方案与选型记录。",
+   "locator": "https://example.feishu.cn/wiki/democ9831ce98a49",
+   "url": "https://example.feishu.cn/wiki/democ9831ce98a49",
+   "tags": [
+    "wiki"
+   ],
+   "updated_at": "2026-11-14T14:06:44+08:00",
+   "size": null,
+   "content_hash": "3afe66f36f5cf60b",
+   "extra": {},
+   "first_seen": "2026-11-14T14:06:44+08:00",
+   "last_seen": "2026-11-14T14:06:44+08:00"
+  },
+  {
+   "id": "feishu:a2cf292231b4",
+   "source": "feishu",
+   "kind": "wiki",
+   "title": "会议纪要",
+   "summary": "例会结论与行动项。",
+   "locator": "https://example.feishu.cn/wiki/demo1a45a4b0f730",
+   "url": "https://example.feishu.cn/wiki/demo1a45a4b0f730",
+   "tags": [
+    "wiki"
+   ],
+   "updated_at": "2026-11-14T14:06:44+08:00",
+   "size": null,
+   "content_hash": "e0543af25d41005c",
+   "extra": {},
+   "first_seen": "2026-11-14T14:06:44+08:00",
+   "last_seen": "2026-11-14T14:06:44+08:00"
+  },
+  {
+   "id": "feishu:3d3386a6cba3",
+   "source": "feishu",
+   "kind": "bitable",
+   "title": "数据看板",
+   "summary": "指标口径与周报数据。",
+   "locator": "https://example.feishu.cn/base/demo3724531cb77e",
+   "url": "https://example.feishu.cn/base/demo3724531cb77e",
+   "tags": [
+    "多维表格"
+   ],
+   "updated_at": "2026-11-14T14:06:44+08:00",
+   "size": null,
+   "content_hash": "e45824fd5177891f",
+   "extra": {},
+   "first_seen": "2026-11-14T14:06:44+08:00",
+   "last_seen": "2026-11-14T14:06:44+08:00"
+  },
+  {
+   "id": "zspace:d240092c6d82",
+   "source": "zspace",
+   "kind": "dir",
+   "title": "照片归档",
+   "summary": "按年份归档的照片目录。",
+   "locator": "/data/public/照片归档",
+   "url": null,
+   "tags": [
+    "nas"
+   ],
+   "updated_at": "2026-11-14T14:06:44+08:00",
+   "size": null,
+   "content_hash": "5e698c801e7ebcf5",
+   "extra": {
+    "depth": 2
+   },
+   "first_seen": "2026-11-14T14:06:44+08:00",
+   "last_seen": "2026-11-14T14:06:44+08:00"
+  },
+  {
+   "id": "zspace:394b53b8289d",
+   "source": "zspace",
+   "kind": "dir",
+   "title": "视频素材",
+   "summary": "原始视频与成片目录。",
+   "locator": "/data/public/视频素材",
+   "url": null,
+   "tags": [
+    "nas"
+   ],
+   "updated_at": "2026-11-14T14:06:44+08:00",
+   "size": null,
+   "content_hash": "64cf397bbe6c75ce",
+   "extra": {
+    "depth": 2
+   },
+   "first_seen": "2026-11-14T14:06:44+08:00",
+   "last_seen": "2026-11-14T14:06:44+08:00"
+  },
+  {
+   "id": "zspace:fc29c241bb49",
+   "source": "zspace",
+   "kind": "dir",
+   "title": "文档备份",
+   "summary": "文档与表格的备份。",
+   "locator": "/data/public/文档备份",
+   "url": null,
+   "tags": [
+    "nas"
+   ],
+   "updated_at": "2026-11-14T14:06:44+08:00",
+   "size": null,
+   "content_hash": "808fdff0e1733d00",
+   "extra": {
+    "depth": 2
+   },
+   "first_seen": "2026-11-14T14:06:44+08:00",
+   "last_seen": "2026-11-14T14:06:44+08:00"
+  },
+  {
+   "id": "zspace:91028a35d8ef",
+   "source": "zspace",
+   "kind": "dir",
+   "title": "3d-print",
+   "summary": "3D 打印模型与切片文件。",
+   "locator": "/data/public/3d-print",
+   "url": null,
+   "tags": [
+    "nas"
+   ],
+   "updated_at": "2026-11-14T14:06:44+08:00",
+   "size": null,
+   "content_hash": "d7b1edcecb54defd",
+   "extra": {
+    "depth": 2
+   },
+   "first_seen": "2026-11-14T14:06:44+08:00",
+   "last_seen": "2026-11-14T14:06:44+08:00"
+  },
+  {
+   "id": "zspace:59dd7bb9f591",
+   "source": "zspace",
+   "kind": "dir",
+   "title": "music",
+   "summary": "音乐库与播放列表。",
+   "locator": "/data/public/music",
+   "url": null,
+   "tags": [
+    "nas"
+   ],
+   "updated_at": "2026-11-14T14:06:44+08:00",
+   "size": null,
+   "content_hash": "2ce5af5ba0419455",
+   "extra": {
+    "depth": 2
+   },
+   "first_seen": "2026-11-14T14:06:44+08:00",
+   "last_seen": "2026-11-14T14:06:44+08:00"
+  },
+  {
+   "id": "zspace:200aa065e700",
+   "source": "zspace",
+   "kind": "dir",
+   "title": "project-notes",
+   "summary": "项目笔记与附件。",
+   "locator": "/data/public/project-notes",
+   "url": null,
+   "tags": [
+    "nas"
+   ],
+   "updated_at": "2026-11-14T14:06:44+08:00",
+   "size": null,
+   "content_hash": "0f7af8abc6058a00",
+   "extra": {
+    "depth": 2
+   },
+   "first_seen": "2026-11-14T14:06:44+08:00",
+   "last_seen": "2026-11-14T14:06:44+08:00"
+  },
+  {
+   "id": "zspace:87b883589658",
+   "source": "zspace",
+   "kind": "dir",
+   "title": "album-backup",
+   "summary": "相册备份。",
+   "locator": "/data/public/album-backup",
+   "url": null,
+   "tags": [
+    "nas"
+   ],
+   "updated_at": "2026-11-14T14:06:44+08:00",
+   "size": null,
+   "content_hash": "eb3b9446fb4ae46e",
+   "extra": {
+    "depth": 2
+   },
+   "first_seen": "2026-11-14T14:06:44+08:00",
+   "last_seen": "2026-11-14T14:06:44+08:00"
+  },
+  {
+   "id": "zspace:63301218bb88",
+   "source": "zspace",
+   "kind": "dir",
+   "title": "installers",
+   "summary": "软件安装包与驱动。",
+   "locator": "/data/public/installers",
+   "url": null,
+   "tags": [
+    "nas"
+   ],
+   "updated_at": "2026-11-14T14:06:44+08:00",
+   "size": null,
+   "content_hash": "4a9d712e5b8e08e0",
+   "extra": {
+    "depth": 2
+   },
+   "first_seen": "2026-11-14T14:06:44+08:00",
+   "last_seen": "2026-11-14T14:06:44+08:00"
+  },
+  {
+   "id": "local:b0be4fdd5fe2",
+   "source": "local",
+   "kind": "rule",
+   "title": "AGENTS",
+   "summary": "全局偏好",
+   "locator": "$DSH_HOME\\AGENTS.md",
+   "url": null,
+   "tags": [
+    "rules and config",
+    "md"
+   ],
+   "updated_at": "2026-11-14T14:06:44+08:00",
+   "size": 1024,
+   "content_hash": "79906069a68b5de3",
+   "extra": {
+    "root": "rules and config",
+    "ext": ".md"
+   },
+   "first_seen": "2026-11-14T14:06:44+08:00",
+   "last_seen": "2026-11-14T14:06:44+08:00"
+  },
+  {
+   "id": "local:3877cf0a993a",
+   "source": "local",
+   "kind": "local_doc",
+   "title": "方案文档",
+   "summary": "系统方案与权衡记录",
+   "locator": "<workspace>\\docs\\方案文档.md",
+   "url": null,
+   "tags": [
+    "work docs",
+    "md"
+   ],
+   "updated_at": "2026-11-14T14:06:44+08:00",
+   "size": 1024,
+   "content_hash": "1104bade98534217",
+   "extra": {
+    "root": "work docs",
+    "ext": ".md"
+   },
+   "first_seen": "2026-11-14T14:06:44+08:00",
+   "last_seen": "2026-11-14T14:06:44+08:00"
+  },
+  {
+   "id": "local:9922c19e3c92",
+   "source": "local",
+   "kind": "local_doc",
+   "title": "设计稿说明",
+   "summary": "界面与交互说明",
+   "locator": "<workspace>\\docs\\设计稿说明.md",
+   "url": null,
+   "tags": [
+    "work docs",
+    "md"
+   ],
+   "updated_at": "2026-11-14T14:06:44+08:00",
+   "size": 1024,
+   "content_hash": "7c103f5fe49c68bd",
+   "extra": {
+    "root": "work docs",
+    "ext": ".md"
+   },
+   "first_seen": "2026-11-14T14:06:44+08:00",
+   "last_seen": "2026-11-14T14:06:44+08:00"
+  },
+  {
+   "id": "local:37fc0be4dd24",
+   "source": "local",
+   "kind": "local_doc",
+   "title": "部署手册",
+   "summary": "环境准备与发布步骤",
+   "locator": "<workspace>\\docs\\部署手册.md",
+   "url": null,
+   "tags": [
+    "work docs",
+    "md"
+   ],
+   "updated_at": "2026-11-14T14:06:44+08:00",
+   "size": 1024,
+   "content_hash": "179c2fa07ff2e609",
+   "extra": {
+    "root": "work docs",
+    "ext": ".md"
+   },
+   "first_seen": "2026-11-14T14:06:44+08:00",
+   "last_seen": "2026-11-14T14:06:44+08:00"
+  },
+  {
+   "id": "local:78de3ff2868b",
+   "source": "local",
+   "kind": "local_doc",
+   "title": "数据字典",
+   "summary": "字段定义与口径",
+   "locator": "<workspace>\\docs\\数据字典.md",
+   "url": null,
+   "tags": [
+    "work docs",
+    "md"
+   ],
+   "updated_at": "2026-11-14T14:06:44+08:00",
+   "size": 1024,
+   "content_hash": "798ab233135735af",
+   "extra": {
+    "root": "work docs",
+    "ext": ".md"
+   },
+   "first_seen": "2026-11-14T14:06:44+08:00",
+   "last_seen": "2026-11-14T14:06:44+08:00"
+  },
+  {
+   "id": "local:cab21676139f",
+   "source": "local",
+   "kind": "local_doc",
+   "title": "接口文档",
+   "summary": "请求与响应示例",
+   "locator": "<workspace>\\docs\\接口文档.md",
+   "url": null,
+   "tags": [
+    "work docs",
+    "md"
+   ],
+   "updated_at": "2026-11-14T14:06:44+08:00",
+   "size": 1024,
+   "content_hash": "1c19b9bf99e091fc",
+   "extra": {
+    "root": "work docs",
+    "ext": ".md"
+   },
+   "first_seen": "2026-11-14T14:06:44+08:00",
+   "last_seen": "2026-11-14T14:06:44+08:00"
+  },
+  {
+   "id": "local:9f49300cec86",
+   "source": "local",
+   "kind": "local_doc",
+   "title": "复盘记录",
+   "summary": "项目复盘与结论",
+   "locator": "<workspace>\\docs\\复盘记录.md",
+   "url": null,
+   "tags": [
+    "work docs",
+    "md"
+   ],
+   "updated_at": "2026-11-14T14:06:44+08:00",
+   "size": 1024,
+   "content_hash": "0d8e4325c2658c6b",
+   "extra": {
+    "root": "work docs",
+    "ext": ".md"
+   },
+   "first_seen": "2026-11-14T14:06:44+08:00",
+   "last_seen": "2026-11-14T14:06:44+08:00"
+  },
+  {
+   "id": "local:c1fb02ffc1cb",
+   "source": "local",
+   "kind": "local_doc",
+   "title": "读书笔记",
+   "summary": "阅读摘录与批注",
+   "locator": "<workspace>\\docs\\读书笔记.md",
+   "url": null,
+   "tags": [
+    "work docs",
+    "md"
+   ],
+   "updated_at": "2026-11-14T14:06:44+08:00",
+   "size": 1024,
+   "content_hash": "cf57f9ea35448dcb",
+   "extra": {
+    "root": "work docs",
+    "ext": ".md"
+   },
+   "first_seen": "2026-11-14T14:06:44+08:00",
+   "last_seen": "2026-11-14T14:06:44+08:00"
+  }
+ ]
+}

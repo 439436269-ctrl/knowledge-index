@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "sources": {
+    "skills": {
+      "enabled": true,
+      "root": "~/.agents/skills",
+      "registry_dir": "~/.local/share/knowledge-index"
+    },
+    "repos": {
+      "enabled": true,
+      "roots": ["~/code", "~/work/repos"],
+      "max_depth": 1
+    },
+    "feishu": {
+      "enabled": true,
+      "lark_cli": "lark-cli",
+      "lark_config_dir": "~/.lark-cli-main",
+      "spaces": [],
+      "node_depth": 2,
+      "max_nodes_per_space": 200,
+      "bitable_tokens": [],
+      "delay_s": 0.12
+    },
+    "zspace": {
+      "enabled": true,
+      "python": "$ZSPACE_PYTHON",
+      "root": "/public",
+      "depth": 2,
+      "max_entries": 500
+    },
+    "local": {
+      "enabled": true,
+      "roots": [
+        { "path": "~/docs", "depth": 2, "label": "工作文档" },
+        { "path": "$DSH_HOME", "depth": 1, "label": "规则与配置" }
+      ],
+      "include_ext": [".md", ".pdf", ".docx", ".xlsx", ".pptx", ".txt", ".html"],
+      "max_size_mb": 8,
+      "max_entries": 5000
+    }
+  }
+}
