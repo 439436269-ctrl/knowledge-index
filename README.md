@@ -8,6 +8,9 @@
 
 设计全文：[docs/design.md](docs/design.md)。英文版：[README.en.md](README.en.md)。
 
+> **本仓库只含代码与脱敏样本，不存数据**：真实索引数据（`index.json`、`manual.json`、
+> `hub.machine.json` 等）不进 git，只存本机与极空间备份（见文末「数据与备份」）。
+
 ## 仓库结构
 
 | 路径 | 作用 |
