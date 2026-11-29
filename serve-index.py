@@ -203,6 +203,26 @@ def repos_summary(index):
     return {"repos": out}
 
 
+def categories_summary(index, manual):
+    entries = list(index.get("entries", [])) + list(manual.get("entries", []))
+    sources, kinds, domains, tags = {}, {}, {}, {}
+    for entry in entries:
+        src = entry.get("source") or "?"
+        sources[src] = sources.get(src, 0) + 1
+        kind = entry.get("kind") or "?"
+        kinds[kind] = kinds.get(kind, 0) + 1
+        if src == "skills":
+            domain = (entry.get("extra") or {}).get("domain") or "未分类"
+            domains[domain] = domains.get(domain, 0) + 1
+        for tag in entry.get("tags") or []:
+            tags[tag] = tags.get(tag, 0) + 1
+
+    def top(counter, limit=30):
+        return [{"name": k, "count": v} for k, v in sorted(counter.items(), key=lambda kv: (-kv[1], kv[0]))[:limit]]
+
+    return {"sources": top(sources), "kinds": top(kinds), "domains": top(domains), "tags": top(tags, 24)}
+
+
 def stats(index, entries_all, manual):
     counts = {}
     for e in entries_all:
@@ -318,6 +338,9 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/repos":
                 index, _ = self._paths()
                 return self._send(200, repos_summary(index))
+            if path == "/api/categories":
+                index, manual = self._paths()
+                return self._send(200, categories_summary(index, manual))
             if path == "/api/search":
                 index, manual = self._paths()
                 include = query.get("include_hidden", ["0"])[0] in ("1", "true", "yes")

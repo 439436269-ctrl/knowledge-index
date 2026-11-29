@@ -151,20 +151,37 @@ async function loadOverview() {
   }
 }
 
-async function loadSkills() {
+function renderChips(selector, items, handler) {
+  const box = $(selector);
+  box.textContent = "";
+  for (const item of items) {
+    const chip = el("span", "domain");
+    chip.append(el("span", "", item.name), el("b", "", " " + item.count));
+    chip.onclick = () => handler(item.name);
+    box.append(chip);
+  }
+}
+
+async function loadCategories() {
   try {
-    const data = await api("/api/skills");
-    $("#skills-sub").textContent = data.total + " 个";
-    const box = $("#domains");
-    box.textContent = "";
-    for (const domain of data.domains) {
-      const chip = el("span", "domain");
-      chip.append(el("span", "", domain.name), el("b", "", " " + domain.count));
-      chip.onclick = () => { $("#q").value = domain.name; state.q = domain.name; search(); };
-      box.append(chip);
-    }
+    const data = await api("/api/categories");
+    const total = data.sources.reduce((sum, item) => sum + item.count, 0);
+    $("#categories-sub").textContent = total + " 条";
+    renderChips("#cat-sources", data.sources, (name) => {
+      state.source = name;
+      loadOverview();
+      search();
+    });
+    const byQuery = (name) => {
+      $("#q").value = name;
+      state.q = name;
+      search();
+    };
+    renderChips("#cat-domains", data.domains, byQuery);
+    renderChips("#cat-kinds", data.kinds, byQuery);
+    renderChips("#cat-tags", data.tags, byQuery);
   } catch {
-    $("#skills-sub").textContent = "读取失败";
+    $("#categories-sub").textContent = "读取失败";
   }
 }
 
@@ -394,7 +411,7 @@ $("#showHidden").addEventListener("change", () => {
   search();
 });
 $("#refresh").addEventListener("click", () => {
-  loadOverview(); loadSkills(); loadRepos(); search();
+  loadOverview(); loadCategories(); loadRepos(); search();
 });
 $("#addBtn").addEventListener("click", openAdd);
 $("#cancel").addEventListener("click", () => $("#dlg").close());
@@ -415,7 +432,7 @@ document.addEventListener("keydown", (event) => {
 });
 
 loadOverview();
-loadSkills();
+loadCategories();
 loadRepos();
 search();
 setInterval(loadOverview, 30000);
