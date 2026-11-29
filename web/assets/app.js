@@ -230,6 +230,28 @@ function renderMedia(media) {
   }
 }
 
+function renderPlans(plans) {
+  const box = $("#plans");
+  box.textContent = "";
+  const items = plans || [];
+  $("#plans-sub").textContent = items.length ? items.length + " 项" : "未配置";
+  if (!items.length) {
+    box.append(el("div", "plan-empty", "在 hub.machine.json 的 plans 里添加"));
+    return;
+  }
+  for (const plan of items) {
+    const card = el("a", "plan");
+    card.href = plan.url;
+    card.target = "_blank";
+    card.rel = "noopener noreferrer";
+    const head = el("div", "plan-head");
+    head.append(el("span", "plan-title", plan.title), el("span", "plan-tag", plan.source || "链接"));
+    card.append(head);
+    if (plan.note) card.append(el("div", "plan-note", plan.note));
+    box.append(card);
+  }
+}
+
 async function loadOverview() {
   try {
     const data = await api("/api/overview");
@@ -239,6 +261,7 @@ async function loadOverview() {
     renderSessions(data.sessions);
     renderLan(data.lan);
     renderMedia(data.media);
+    renderPlans(data.plans);
     const stats = data.index || {};
     $("#total").textContent = (stats.total || 0) + " 条";
     $("#stat-index").textContent = stats.total ? stats.total + " 条" : "不可读";

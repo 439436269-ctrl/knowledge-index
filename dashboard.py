@@ -27,6 +27,7 @@ DEFAULTS = {
         {"name": "DeepSeek 平台", "url": "https://platform.deepseek.com/", "tag": "云端"},
         {"name": "GitHub", "url": "https://github.com/439436269-ctrl", "tag": "代码"},
     ],
+    "plans": [],
 }
 
 
@@ -298,6 +299,7 @@ def build_overview(index_stats: dict, index_online: bool):
         "disks": disk_info(cfg),
         "sessions": load_sessions(cfg),
         "bookmarks": cfg.get("bookmarks", []),
+        "plans": cfg.get("plans", []),
         "lan": load_lan(cfg),
         "media": load_media(cfg),
     }

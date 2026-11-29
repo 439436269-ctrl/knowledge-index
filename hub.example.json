@@ -6,6 +6,9 @@
   "media_roots": [
     { "path": "~/media/projects", "label": "项目素材" }
   ],
+  "plans": [
+    { "title": "年度规划", "url": "https://example.com/plan", "source": "语雀", "note": "需登录查看" }
+  ],
   "bookmarks": [
     { "name": "本地模型", "url": "http://127.0.0.1:8080/", "tag": "本地" }
   ]
