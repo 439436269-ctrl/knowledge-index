@@ -187,6 +187,14 @@ python -m unittest discover -s tests -v
 （14:42 版，含 `--sources` 增量刷新；另一副本 14:07 版缺这部分，未采用），并补入
 `serve-index.py` 与 `docs/design.md`。恢复后 19 个单测全过。
 
+## 数据与备份（2026-11-30）
+
+- **仓库只放代码**：`index.json`、`manual.json`、`hub.machine.json` 等本机数据不进 git（.gitignore）。
+- **数据备份点**：极空间 `public:/公共分组/AI项目/knowledge-index-data`，包含
+  `index.json`、`INDEX.knowledge.md`、`manual.json`、`config.machine.json`、
+  `hub.machine.json`、`devices.json`、`known.json` 与该目录的 `README.md`（含恢复路径）。
+- 原则：公开仓库 = 代码；本机 + 极空间 = 数据。含本机路径/设备信息的文件不要推到公开仓库。
+
 ## 已知限制
 
 - 关键词子串匹配，中文无分词/拼音，长文档摘要不参与语义召回。
