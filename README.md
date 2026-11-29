@@ -15,7 +15,8 @@
 | `ki.py` | 采集 CLI：`collect` / `render` / `search` / `stats` / `sample` |
 | `adapters/` | 五个来源的采集器（skills / repos / feishu / zspace / local） |
 | `search_engine.py` | 检索后端：jieba 分词 + SQLite FTS5 + BM25（无 jieba 时退化为 bigram） |
-| `serve-index.py` | 检索服务：浏览器页面 + JSON API，默认 `127.0.0.1:8787` |
+| `serve-index.py` | 检索服务：JSON API + 静态文件托管（界面与索引分离） |
+| `web/` | 独立前端：`index.html` + `assets/style.css` + `assets/app.js`，只依赖 HTTP API |
 | `zspace_dump.py` | NAS 元数据采集子进程（通过 `zspace-cli`） |
 | `config.example.json` | 配置样例（默认值在 `ki.py` 内） |
 | `requirements.txt` | 可选依赖：`jieba` |
@@ -41,7 +42,18 @@ python ki.py stats --index index.json
 # 4. 起检索服务（网页 + API）
 python serve-index.py --index index.json --manual manual.json
 #    http://127.0.0.1:8787/
+#    前端目录默认 web/，可用 --web-dir 换成任何静态页
 ```
+
+## 界面与索引分离
+
+- **索引能力**：`search_engine.py`（分词 + FTS5 + BM25）只做检索；`serve-index.py` 只做
+  `HTTP JSON API + 静态文件托管`，不含任何页面 HTML。
+- **可视化界面**：`web/` 是独立前端，只通过 `/api/*` 与后端交互；换界面不用碰索引代码，
+  换索引实现也不用碰前端。`--web-dir <dir>` 可指向任意静态目录（甚至一个纯静态导出的页面）。
+- 前端功能：即时搜索（180ms 防抖）、来源筛选、含隐藏项、手工条目增删改、路径复制、
+  URL 深链（`/?q=索引&source=skills`）、`/` 聚焦、`Esc` 清空、跟随系统深浅色、移动端适配。
+- 静态文件只允许 `web/` 目录内的 `.html/.css/.js/.svg/.png/.ico`，越界路径返回 404。
 
 增量刷新（只重扫本次动过的来源，其余沿用上一份索引）：
 

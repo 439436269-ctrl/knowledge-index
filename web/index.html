@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>知识索引</title>
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <h1>知识索引</h1>
+      <span class="badge" id="total">…</span>
+    </div>
+    <p class="meta" id="meta">正在读取索引…</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="searchbar" aria-label="搜索">
+    <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m16.5 16.5 4.5 4.5"></path></svg>
+    <input id="q" type="search" placeholder="搜标题、摘要、路径、标签…（按 / 聚焦）" autocomplete="off" autofocus>
+    <button id="refresh" class="icon" title="刷新" aria-label="刷新">↻</button>
+  </section>
+
+  <nav class="sources" id="sources" aria-label="按来源筛选"></nav>
+
+  <div class="toolbar">
+    <span id="status" class="status" role="status" aria-live="polite"></span>
+    <label class="switch"><input type="checkbox" id="showHidden"> 含已隐藏</label>
+    <button id="addBtn" class="ghost">＋ 手工条目</button>
+  </div>
+
+  <div id="list" class="list"></div>
+  <div id="empty" class="empty" hidden>
+    <p>没有匹配结果</p>
+    <small>试试更短的关键词，或切换来源</small>
+  </div>
+</main>
+
+<dialog id="dlg">
+  <form id="form" method="dialog">
+    <h3 id="dlgTitle">新增手工条目</h3>
+    <label>标题 *</label>
+    <input id="fTitle" required>
+    <label>位置 / 路径 *</label>
+    <input id="fLocator" required placeholder="URL、文件路径或 NAS 路径">
+    <label>摘要</label>
+    <textarea id="fSummary" rows="3"></textarea>
+    <label>标签（逗号分隔）</label>
+    <input id="fTags">
+    <label>URL（可选）</label>
+    <input id="fUrl" type="url">
+    <div class="dlg-actions">
+      <button type="button" class="ghost" id="cancel">取消</button>
+      <button type="submit" class="primary" id="save">保存</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="/assets/app.js"></script>
+</body>
+</html>

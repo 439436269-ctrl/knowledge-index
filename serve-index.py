@@ -187,99 +187,30 @@ def stats(index, entries_all, manual):
     }
 
 
-def html_page():
-    return """<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>知识索引服务</title>
-<style>
-:root{--bg:#0b1018;--panel:#121a27;--line:#223044;--text:#e6edf7;--muted:#9aa7ba;--accent:#4c9aff;--warn:#f5a524;--green:#34d399}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.6 system-ui,"Segoe UI",sans-serif}
-header{padding:22px 26px 10px;border-bottom:1px solid var(--line)}h1{margin:0;font-size:19px}
-.sub{color:var(--muted);font-size:12px;margin-top:4px}
-main{max-width:1100px;margin:0 auto;padding:18px 22px 60px}
-.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:16px 0}
-input,select,textarea{background:#0d1522;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit}
-input,select{height:38px}textarea{width:100%;min-height:64px;resize:vertical}
-button{background:var(--accent);color:#06101f;border:0;border-radius:8px;padding:8px 13px;font:inherit;cursor:pointer;font-weight:600}
-button.ghost{background:transparent;color:var(--text);border:1px solid var(--line);font-weight:500}
-button.danger{background:#3a1b23;color:#ffb4c0;border:1px solid #6b2a39}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0}
-.row{display:flex;gap:12px;align-items:flex-start}.row .body{flex:1;min-width:0}
-.tag{display:inline-block;font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin-right:6px}
-.title{font-weight:650}.loc{font:12px/1.5 ui-monospace,Consolas,monospace;color:var(--muted);word-break:break-all}
-.summary{color:#c7d2e2;font-size:13px;margin-top:4px;max-height:66px;overflow:hidden}
-.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-.actions button{padding:5px 9px;font-size:12px}
-.hidden{opacity:.55}
-#status{color:var(--muted);font-size:12px;min-height:18px}
-dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;width:min(620px,94vw)}
-dialog::backdrop{background:rgba(0,0,0,.55)}label{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px}
-</style></head><body>
-<header><h1>知识索引服务 <span class="tag">local</span></h1>
-<div class="sub">生成索引只读；手工条目与隐藏项存 manual.json。<span id="meta"></span></div></header>
-<main>
-<div class="bar">
-<input id="q" placeholder="搜标题 / 摘要 / 路径 / 标签" style="flex:1;min-width:220px">
-<select id="source"><option value="all">全部来源</option></select>
-<label style="margin:0;color:var(--text)"><input type="checkbox" id="showHidden"> 含已隐藏</label>
-<button class="ghost" id="refresh">刷新</button>
-<button id="addBtn">新增手工条目</button>
-</div>
-<div id="status"></div>
-<div id="list"></div>
-</main>
-<dialog id="dlg"><form id="form" method="dialog">
-<h3 id="dlgTitle" style="margin:0 0 8px">新增手工条目</h3>
-<label>标题 *</label><input id="fTitle" required style="width:100%">
-<label>位置 / 路径 *</label><input id="fLocator" required style="width:100%" placeholder="URL、文件路径或 NAS 路径">
-<label>摘要</label><textarea id="fSummary"></textarea>
-<label>标签（逗号分隔）</label><input id="fTags" style="width:100%">
-<label>URL（可选）</label><input id="fUrl" style="width:100%">
-<div class="actions" style="justify-content:flex-end;margin-top:14px">
-<button type="button" class="ghost" id="cancel">取消</button><button type="submit" id="save">保存</button>
-</div></form></dialog>
-<script>
-const $ = (s) => document.querySelector(s);
-let editing = null;
-const esc = (s) => String(s ?? '');
-function el(tag, cls, text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n}
-async function api(path, opts){const r=await fetch(path, opts); if(!r.ok){let m='HTTP '+r.status;try{m=(await r.json()).error||m}catch{};throw new Error(m)} return r.status===204?null:r.json()}
-async function loadMeta(){const s=await api('/api/stats'); const sel=$('#source'); const cur=sel.value;
- while(sel.options.length>1)sel.remove(1);
- for(const k of Object.keys(s.sources).sort()){const o=document.createElement('option');o.value=k;o.textContent=k+' ('+s.sources[k]+')';sel.appendChild(o)}
- sel.value=cur||'all'; $('#meta').textContent=' 共 '+s.total+' 条，手工 '+s.manual+' 条，隐藏 '+s.hidden+' 条，索引生成 '+s.generated_at;}
-async function load(){const q=$('#q').value.trim(); const src=$('#source').value; const inc=$('#showHidden').checked?'&include_hidden=1':'';
- $('#status').textContent='查询中…'; try{const r=await api('/api/search?q='+encodeURIComponent(q)+'&source='+encodeURIComponent(src)+'&limit=200'+inc);
- const list=$('#list'); list.textContent=''; $('#status').textContent=r.total+' 条结果';
- for(const e of r.entries) list.appendChild(card(e));}catch(err){$('#status').textContent='错误：'+err.message}}
-function card(e){const box=el('div','card'+(e.hidden?' hidden':''));
- const row=el('div','row');
- const body=el('div','body');
- const tags=el('div'); tags.appendChild(el('span','tag',e.source||'?')); if(e.kind)tags.appendChild(el('span','tag',e.kind)); if(e.hidden)tags.appendChild(el('span','tag','已隐藏')); body.appendChild(tags);
- body.appendChild(el('div','title',e.title||'(无标题)'));
- if(e.summary)body.appendChild(el('div','summary',e.summary));
- body.appendChild(el('div','loc',e.locator||''));
- row.appendChild(body); box.appendChild(row);
- const acts=el('div','actions');
- if(e.url){const a=el('a','','打开链接'); a.href=e.url; a.target='_blank'; a.rel='noreferrer'; a.style.color='var(--accent)'; acts.appendChild(a)}
- if(e.source==='manual'){const ed=el('button','ghost','编辑');ed.onclick=()=>openEdit(e);acts.appendChild(ed);
-  const del=el('button','danger','删除');del.onclick=()=>removeManual(e);acts.appendChild(del)}
- else {const hb=el('button','ghost',e.hidden?'恢复':'隐藏');hb.onclick=()=>toggleHidden(e);acts.appendChild(hb)}
- box.appendChild(acts); return box}
-function openAdd(){editing=null;$('#dlgTitle').textContent='新增手工条目';$('#fTitle').value='';$('#fLocator').value='';$('#fSummary').value='';$('#fTags').value='';$('#fUrl').value='';$('#dlg').showModal()}
-function openEdit(e){editing=e;$('#dlgTitle').textContent='编辑手工条目';$('#fTitle').value=e.title||'';$('#fLocator').value=e.locator||'';$('#fSummary').value=e.summary||'';$('#fTags').value=(e.tags||[]).join(', ');$('#fUrl').value=e.url||'';$('#dlg').showModal()}
-$('#form').addEventListener('submit',async(ev)=>{ev.preventDefault();const body={title:$('#fTitle').value,locator:$('#fLocator').value,summary:$('#fSummary').value,tags:$('#fTags').value,url:$('#fUrl').value};
- try{if(editing)await api('/api/manual/'+encodeURIComponent(editing.id),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
- else await api('/api/manual',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
- $('#dlg').close();await loadMeta();load()}catch(err){alert(err.message)}})
-$('#cancel').onclick=()=>$('#dlg').close();
-async function removeManual(e){if(!confirm('删除「'+e.title+'」？'))return;try{await api('/api/manual/'+encodeURIComponent(e.id),{method:'DELETE'});await loadMeta();load()}catch(err){alert(err.message)}}
-async function toggleHidden(e){try{await api('/api/hidden',{method:e.hidden?'DELETE':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:e.id})});await loadMeta();load()}catch(err){alert(err.message)}}
-$('#addBtn').onclick=openAdd; $('#refresh').onclick=()=>{loadMeta();load()};
-let timer=null;$('#q').addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(load,180)});
-$('#source').addEventListener('change',load);$('#showHidden').addEventListener('change',load);
-loadMeta();load();
-</script></body></html>"""
+STATIC_TYPES = {
+    ".html": "text/html; charset=utf-8",
+    ".css": "text/css; charset=utf-8",
+    ".js": "application/javascript; charset=utf-8",
+    ".svg": "image/svg+xml",
+    ".png": "image/png",
+    ".ico": "image/x-icon",
+}
+
+
+def serve_static(web_dir, rel_path):
+    """把 URL 路径映射到 web_dir 内的静态文件；越界或未知类型返回 None。"""
+    rel = (rel_path or "").lstrip("/") or "index.html"
+    root = os.path.normpath(web_dir)
+    full = os.path.normpath(os.path.join(root, rel))
+    if full != root and not full.startswith(root + os.sep):
+        return None
+    if not os.path.isfile(full):
+        return None
+    ctype = STATIC_TYPES.get(os.path.splitext(full)[1].lower())
+    if not ctype:
+        return None
+    with open(full, "rb") as fh:
+        return ctype, fh.read()
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -329,7 +260,15 @@ class Handler(BaseHTTPRequestHandler):
         query = parse_qs(parsed.query)
         try:
             if path in ("/", "/index.html"):
-                return self._send(200, html_page(), "text/html; charset=utf-8")
+                served = serve_static(self.server.web_dir, "index.html")
+                if served is None:
+                    return self._send(500, {"error": "web/index.html 不存在；用 --web-dir 指定前端目录"})
+                return self._send(200, served[1], served[0])
+            if path.startswith("/assets/"):
+                served = serve_static(self.server.web_dir, path.lstrip("/"))
+                if served is None:
+                    return self._send(404, {"error": "not found"})
+                return self._send(200, served[1], served[0])
             if path == "/api/health":
                 index, manual = self._paths()
                 return self._send(200, {"ok": True, "generated_at": index.get("generated_at"),
@@ -467,6 +406,8 @@ def main() -> int:
     parser.add_argument("--port", type=int, default=8787)
     parser.add_argument("--index", default=DEFAULT_INDEX)
     parser.add_argument("--manual", default=DEFAULT_MANUAL)
+    parser.add_argument("--web-dir", default=os.path.join(ROOT, "web"),
+                        help="前端静态目录（与索引/API 分离，可单独替换）")
     args = parser.parse_args()
     if not os.path.exists(args.index):
         print(f"index 不存在：{args.index}", file=sys.stderr)
@@ -474,6 +415,7 @@ def main() -> int:
     server = ThreadingHTTPServer((args.host, args.port), Handler)
     server.index_path = args.index
     server.manual_path = args.manual
+    server.web_dir = args.web_dir
     print(f"knowledge index service: http://{args.host}:{args.port}/", flush=True)
     try:
         server.serve_forever()
