@@ -2,13 +2,13 @@
 
 const $ = (sel) => document.querySelector(sel);
 const state = { q: "", source: "all", includeHidden: false };
-const initial = new URLSearchParams(location.search);
-state.q = initial.get("q") || "";
-state.source = initial.get("source") || "all";
 const SOURCE_LABEL = {
   skills: "技能", repos: "仓库", feishu: "飞书",
   zspace: "NAS", local: "本地", manual: "手工",
 };
+const initial = new URLSearchParams(location.search);
+state.q = initial.get("q") || "";
+state.source = initial.get("source") || "all";
 
 function el(tag, cls, text) {
   const node = document.createElement(tag);
@@ -64,13 +64,129 @@ function highlight(text, words) {
   return frag;
 }
 
-async function loadStats() {
-  const stats = await api("/api/stats");
-  $("#total").textContent = stats.total + " 条";
-  const when = (stats.generated_at || "").replace("T", " ").slice(0, 16);
-  $("#meta").textContent = "手工 " + stats.manual + " 条 · 隐藏 " + stats.hidden + " 条 · 索引生成 " + (when || "未知");
-  renderSources(stats.sources || {});
+function tick() {
+  $("#clock").textContent = new Date().toLocaleString("zh-CN", { hour12: false });
 }
+setInterval(tick, 1000);
+tick();
+
+/* ---------- 总览区块 ---------- */
+
+function renderModels(models) {
+  const box = $("#models");
+  box.textContent = "";
+  const running = models.filter((m) => m.running).length;
+  $("#models-sub").textContent = running + " / " + models.length + " 运行中";
+  $("#stat-models").textContent = running + " / " + models.length;
+  const sorted = models.slice().sort((a, b) => (b.running - a.running) || (a.port - b.port));
+  for (const model of sorted) {
+    const card = el("div", "model" + (model.running ? " on" : ""));
+    const head = el("div", "model-head");
+    head.append(el("span", "dot"), el("span", "model-port", ":" + model.port));
+    const name = el("div", "model-name", model.name);
+    name.title = model.name;
+    head.append(name);
+    card.append(head);
+    const meta = el("div", "model-meta", (model.runtime || "") + (model.script ? " · " + model.script : ""));
+    meta.title = (model.runtime || "") + " · " + (model.script || "");
+    card.append(meta);
+    if (model.speed) card.append(el("div", "model-speed", model.speed + " tok/s"));
+    box.append(card);
+  }
+}
+
+function renderBookmarks(bookmarks) {
+  const box = $("#bookmarks");
+  box.textContent = "";
+  for (const item of bookmarks) {
+    const link = el("a", "bookmark");
+    link.href = item.url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.append(el("span", "", item.name), el("span", "b-tag", item.tag));
+    box.append(link);
+  }
+}
+
+function renderDisks(disks) {
+  for (const disk of disks) {
+    const key = disk.root.startsWith("E") ? "#stat-disk-e" : "#stat-disk-d";
+    const node = $(key);
+    if (!node) continue;
+    node.textContent = disk.free_gib + " GiB 可用";
+    node.title = disk.root + " 共 " + disk.total_gib + " GiB，已用 " + disk.used_pct + "%";
+  }
+}
+
+function renderSessions(sessions) {
+  const box = $("#sessions");
+  box.textContent = "";
+  for (const session of sessions) {
+    const row = el("div", "session");
+    row.append(
+      el("span", "s-time", session.updated_at.slice(5, 16).replace("T", " ")),
+      el("span", "s-name", session.workspace + " · " + session.name)
+    );
+    box.append(row);
+  }
+}
+
+async function loadOverview() {
+  try {
+    const data = await api("/api/overview");
+    renderModels(data.models);
+    renderBookmarks(data.bookmarks);
+    renderDisks(data.disks);
+    renderSessions(data.sessions);
+    const stats = data.index || {};
+    $("#total").textContent = (stats.total || 0) + " 条";
+    $("#stat-index").textContent = stats.total ? stats.total + " 条" : "不可读";
+    renderSources(stats.sources || {});
+    const generated = (stats.generated_at || "").replace("T", " ").slice(0, 16);
+    $("#meta").textContent = "索引生成 " + (generated || "未知") +
+      " · 手工 " + (stats.manual || 0) + " 条 · 隐藏 " + (stats.hidden || 0) +
+      " · 刷新 " + data.time.replace("T", " ").slice(5, 19);
+  } catch (err) {
+    $("#meta").textContent = "读取总览失败：" + err.message;
+  }
+}
+
+async function loadSkills() {
+  try {
+    const data = await api("/api/skills");
+    $("#skills-sub").textContent = data.total + " 个";
+    const box = $("#domains");
+    box.textContent = "";
+    for (const domain of data.domains) {
+      const chip = el("span", "domain");
+      chip.append(el("span", "", domain.name), el("b", "", " " + domain.count));
+      chip.onclick = () => { $("#q").value = domain.name; state.q = domain.name; search(); };
+      box.append(chip);
+    }
+  } catch {
+    $("#skills-sub").textContent = "读取失败";
+  }
+}
+
+async function loadRepos() {
+  try {
+    const data = await api("/api/repos");
+    const box = $("#repos");
+    box.textContent = "";
+    for (const repo of data.repos) {
+      const row = el("div", "repo");
+      const name = el("a", "r-name", repo.title);
+      if (repo.url) { name.href = repo.url; name.target = "_blank"; name.rel = "noopener noreferrer"; }
+      else { name.href = "#"; name.onclick = (e) => e.preventDefault(); }
+      const commit = el("span", "r-commit", repo.last_commit || "");
+      commit.title = repo.last_commit || "";
+      row.append(name, commit);
+      box.append(row);
+    }
+  } catch { /* ignore */ }
+}
+
+/* ---------- 索引搜索 ---------- */
 
 function renderSources(sources) {
   const nav = $("#sources");
@@ -96,6 +212,12 @@ function renderSources(sources) {
 
 let seq = 0;
 async function search() {
+  if (!state.q.trim()) {
+    $("#list").textContent = "";
+    $("#status").textContent = "";
+    $("#empty").hidden = true;
+    return;
+  }
   const mine = ++seq;
   const started = performance.now();
   $("#status").textContent = "查询中…";
@@ -139,13 +261,11 @@ function card(entry, words) {
     summary.append(highlight(entry.summary, words));
     box.append(summary);
   }
-
   if (entry.locator) {
     const loc = el("div", "loc");
     loc.append(highlight(entry.locator, words));
     box.append(loc);
   }
-
   if (entry.tags && entry.tags.length) {
     const tags = el("div", "tags");
     for (const tag of entry.tags) tags.append(el("span", "tag", tag));
@@ -164,7 +284,6 @@ function card(entry, words) {
   copyBtn.type = "button";
   copyBtn.onclick = () => copy(entry.locator || entry.url || "", copyBtn);
   actions.append(copyBtn);
-
   if (entry.source === "manual") {
     const edit = el("button", "ghost", "编辑");
     edit.type = "button";
@@ -231,7 +350,7 @@ async function saveManual(event) {
   try {
     await api(path, opts);
     $("#dlg").close();
-    await loadStats();
+    await loadOverview();
     search();
   } catch (err) {
     alert(err.message);
@@ -242,7 +361,7 @@ async function removeManual(entry) {
   if (!confirm("删除「" + entry.title + "」？")) return;
   try {
     await api("/api/manual/" + encodeURIComponent(entry.id), { method: "DELETE" });
-    await loadStats();
+    await loadOverview();
     search();
   } catch (err) {
     alert(err.message);
@@ -256,7 +375,7 @@ async function toggleHidden(entry) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id: entry.id }),
     });
-    await loadStats();
+    await loadOverview();
     search();
   } catch (err) {
     alert(err.message);
@@ -264,17 +383,19 @@ async function toggleHidden(entry) {
 }
 
 let timer = null;
+$("#q").value = state.q;
 $("#q").addEventListener("input", () => {
   state.q = $("#q").value;
   clearTimeout(timer);
   timer = setTimeout(search, 180);
 });
-$("#source")?.addEventListener("change", search);
 $("#showHidden").addEventListener("change", () => {
   state.includeHidden = $("#showHidden").checked;
   search();
 });
-$("#refresh").addEventListener("click", () => { loadStats().catch(() => {}); search(); });
+$("#refresh").addEventListener("click", () => {
+  loadOverview(); loadSkills(); loadRepos(); search();
+});
 $("#addBtn").addEventListener("click", openAdd);
 $("#cancel").addEventListener("click", () => $("#dlg").close());
 $("#form").addEventListener("submit", saveManual);
@@ -293,6 +414,8 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
-$("#q").value = state.q;
-loadStats().catch((err) => { $("#meta").textContent = "读取索引失败：" + err.message; });
+loadOverview();
+loadSkills();
+loadRepos();
 search();
+setInterval(loadOverview, 30000);

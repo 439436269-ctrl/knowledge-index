@@ -55,6 +55,22 @@ python serve-index.py --index index.json --manual manual.json
   URL 深链（`/?q=索引&source=skills`）、`/` 聚焦、`Esc` 清空、跟随系统深浅色、移动端适配。
 - 静态文件只允许 `web/` 目录内的 `.html/.css/.js/.svg/.png/.ico`，越界路径返回 404。
 
+## 总览区块（2026-11-29）
+
+索引页同时是本地 AI 总览，不改索引能力，只加聚合（`dashboard.py`）：
+
+| 区块 | 来源 |
+|---|---|
+| 本地模型服务 | `MANIFEST.md` §3 端口表 + TCP 探活（运行中高亮，附实测 tok/s） |
+| 技能域 / 仓库 | 索引里的 `skills` / `repos` 条目 |
+| 最近会话 | `sessions/*` 按 mtime |
+| 磁盘 / 快捷入口 | 配置里的 `disk_roots` / `bookmarks` |
+
+- 接口：`/api/overview`、`/api/skills`、`/api/repos`
+- 本机路径与入口写 `hub.machine.json`（gitignore，样例见 `hub.example.json`）；
+  不配置时用通用默认值（`~/models/MANIFEST.md`、`$DSH_HOME/sessions`、无磁盘、无书签）。
+- 只读：不启动/停止任何服务。
+
 增量刷新（只重扫本次动过的来源，其余沿用上一份索引）：
 
 ```powershell

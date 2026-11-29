@@ -9,6 +9,7 @@ __pycache__/
 /index.qingliu-pending.json
 *.bak*
 config.machine.json
+hub.machine.json
 *.log
 *.err
 

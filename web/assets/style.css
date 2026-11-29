@@ -84,6 +84,7 @@ h1 { margin: 0; font-size: 20px; letter-spacing: .2px; }
 }
 .ghost:hover { border-color: var(--accent); color: var(--accent); }
 .list { display: flex; flex-direction: column; gap: 10px; padding-bottom: 60px; }
+.list:empty { display: none; }
 .card {
   background: var(--panel); border: 1px solid var(--line);
   border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow);
@@ -153,4 +154,63 @@ dialog textarea { resize: vertical; }
   .wrap { padding: 0 14px; }
   .top { padding: 18px 0 8px; }
   .title { font-size: 14px; }
+}
+
+/* ---- 总览区块（模型服务 / 技能域 / 会话 / 仓库 / 快捷入口） ---- */
+.logo { color: var(--accent); font-size: 18px; }
+.clock { margin-left: auto; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.statusbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 0 4px; }
+.stat { display: flex; align-items: baseline; gap: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 6px 12px; }
+.stat-label { color: var(--muted); font-size: 12px; }
+.stat b { font-size: 13px; }
+.icon {
+  margin-left: auto; width: 36px; height: 36px; border: 1px solid var(--line);
+  border-radius: 10px; background: var(--panel); color: var(--muted); font-size: 15px; cursor: pointer;
+}
+.icon:hover { color: var(--accent); border-color: var(--accent); }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 6px 0 40px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; box-shadow: var(--shadow); min-width: 0; }
+.panel.span2 { grid-column: span 2; }
+.panel-title { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; }
+.panel-title h2 { margin: 0; font-size: 14px; font-weight: 650; }
+.sub { color: var(--muted); font-size: 12px; }
+.models { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; }
+.model { border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; min-width: 0; }
+.model.on { border-color: #128a4a; background: rgba(18, 138, 74, .07); }
+@media (prefers-color-scheme: dark) {
+  .model.on { border-color: #34d399; background: rgba(52, 211, 153, .1); }
+}
+.model-head { display: flex; align-items: center; gap: 7px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex: 0 0 auto; opacity: .5; }
+.model.on .dot { background: #128a4a; opacity: 1; }
+@media (prefers-color-scheme: dark) { .model.on .dot { background: #34d399; } }
+.model-port { font: 12px/1.4 ui-monospace, Consolas, monospace; color: var(--muted); }
+.model-name { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.model-meta { color: var(--muted); font-size: 11px; margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.model-speed { color: var(--accent); font-size: 11px; }
+.bookmarks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.bookmark {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px;
+  text-decoration: none; color: inherit; font-size: 12px; min-width: 0;
+}
+.bookmark:hover { border-color: var(--accent); color: var(--accent); }
+.bookmark .b-tag { color: var(--muted); font-size: 10px; flex: 0 0 auto; }
+.domains { display: flex; flex-wrap: wrap; gap: 6px; }
+.domain { border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; font-size: 12px; color: var(--muted); cursor: pointer; }
+.domain:hover { border-color: var(--accent); color: var(--accent); }
+.domain b { color: var(--text); font-weight: 600; }
+.sessions, .repos { display: flex; flex-direction: column; gap: 4px; }
+.session, .repo { display: flex; gap: 8px; align-items: baseline; font-size: 12px; border-bottom: 1px dashed var(--line); padding: 3px 0; min-width: 0; }
+.session:last-child, .repo:last-child { border-bottom: 0; }
+.session .s-time { color: var(--muted); font: 11px/1.4 ui-monospace, Consolas, monospace; flex: 0 0 auto; }
+.session .s-name, .repo .r-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.repo a { color: var(--accent); text-decoration: none; }
+.repo .r-commit { color: var(--muted); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.foot { color: var(--muted); font-size: 11px; padding: 0 0 30px; }
+.foot code { font: 11px ui-monospace, Consolas, monospace; }
+@media (max-width: 900px) {
+  .grid { grid-template-columns: 1fr; }
+  .panel.span2 { grid-column: span 1; }
+  .bookmarks { grid-template-columns: 1fr; }
 }

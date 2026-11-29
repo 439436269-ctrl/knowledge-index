@@ -3,25 +3,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>知识索引</title>
+<title>知识索引 · 本地总览</title>
 <link rel="stylesheet" href="/assets/style.css">
 </head>
 <body>
 <header class="top">
   <div class="wrap">
     <div class="brand">
+      <span class="logo">◈</span>
       <h1>知识索引</h1>
       <span class="badge" id="total">…</span>
+      <span class="clock" id="clock"></span>
     </div>
     <p class="meta" id="meta">正在读取索引…</p>
   </div>
 </header>
 
 <main class="wrap">
+  <section class="statusbar">
+    <div class="stat"><span class="stat-label">索引</span><b id="stat-index">…</b></div>
+    <div class="stat"><span class="stat-label">模型服务</span><b id="stat-models">…</b></div>
+    <div class="stat" id="stat-disk-e-wrap"><span class="stat-label">E 盘</span><b id="stat-disk-e">…</b></div>
+    <div class="stat" id="stat-disk-d-wrap"><span class="stat-label">D 盘</span><b id="stat-disk-d">…</b></div>
+    <button class="icon" id="refresh" title="刷新" aria-label="刷新">↻</button>
+  </section>
+
   <section class="searchbar" aria-label="搜索">
     <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m16.5 16.5 4.5 4.5"></path></svg>
     <input id="q" type="search" placeholder="搜标题、摘要、路径、标签…（按 / 聚焦）" autocomplete="off" autofocus>
-    <button id="refresh" class="icon" title="刷新" aria-label="刷新">↻</button>
   </section>
 
   <nav class="sources" id="sources" aria-label="按来源筛选"></nav>
@@ -37,6 +46,44 @@
     <p>没有匹配结果</p>
     <small>试试更短的关键词，或切换来源</small>
   </div>
+
+  <div class="grid">
+    <section class="panel span2">
+      <div class="panel-title">
+        <h2>本地模型服务</h2>
+        <span class="sub" id="models-sub"></span>
+      </div>
+      <div class="models" id="models"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-title"><h2>快捷入口</h2></div>
+      <div class="bookmarks" id="bookmarks"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-title">
+        <h2>技能域</h2>
+        <span class="sub" id="skills-sub"></span>
+      </div>
+      <div class="domains" id="domains"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-title"><h2>最近会话</h2></div>
+      <div class="sessions" id="sessions"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-title"><h2>仓库</h2></div>
+      <div class="repos" id="repos"></div>
+    </section>
+  </div>
+
+  <footer class="foot">
+    索引来自 <code>index.json</code>（jieba + FTS5 + BM25）；模型状态来自 <code>MANIFEST.md</code> 端口表 + TCP 探活；
+    本页只读，不启停服务。
+  </footer>
 </main>
 
 <dialog id="dlg">

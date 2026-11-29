@@ -40,6 +40,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 import search_engine  # noqa: E402
+import dashboard  # noqa: E402
 
 DEFAULT_INDEX = os.path.join(ROOT, "index.json")
 DEFAULT_MANUAL = os.path.join(ROOT, "manual.json")
@@ -173,6 +174,35 @@ def search_total(entries, query, source=None):
     return _index_for(entries).total(query, source)
 
 
+def skills_summary(index):
+    domains = {}
+    total = 0
+    for entry in index.get("entries", []):
+        if entry.get("source") != "skills":
+            continue
+        total += 1
+        domain = (entry.get("extra") or {}).get("domain") or "未分类"
+        domains[domain] = domains.get(domain, 0) + 1
+    ordered = sorted(domains.items(), key=lambda kv: (-kv[1], kv[0]))
+    return {"total": total, "domains": [{"name": k, "count": v} for k, v in ordered]}
+
+
+def repos_summary(index):
+    out = []
+    for entry in index.get("entries", []):
+        if entry.get("source") != "repos":
+            continue
+        extra = entry.get("extra") or {}
+        out.append({
+            "title": entry.get("title"),
+            "url": entry.get("url"),
+            "locator": entry.get("locator"),
+            "last_commit": extra.get("last_commit"),
+            "updated_at": entry.get("updated_at"),
+        })
+    return {"repos": out}
+
+
 def stats(index, entries_all, manual):
     counts = {}
     for e in entries_all:
@@ -278,6 +308,16 @@ class Handler(BaseHTTPRequestHandler):
                 index, manual = self._paths()
                 every = merged_entries(index, manual, include_hidden=True)
                 return self._send(200, stats(index, every, manual))
+            if path == "/api/overview":
+                index, manual = self._paths()
+                every = merged_entries(index, manual, include_hidden=True)
+                return self._send(200, dashboard.build_overview(stats(index, every, manual), True))
+            if path == "/api/skills":
+                index, _ = self._paths()
+                return self._send(200, skills_summary(index))
+            if path == "/api/repos":
+                index, _ = self._paths()
+                return self._send(200, repos_summary(index))
             if path == "/api/search":
                 index, manual = self._paths()
                 include = query.get("include_hidden", ["0"])[0] in ("1", "true", "yes")

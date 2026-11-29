@@ -1,0 +1,8 @@
+{
+  "manifest": "~/models/MANIFEST.md",
+  "sessions": "~/.dsh/sessions",
+  "disk_roots": ["C:\\"],
+  "bookmarks": [
+    { "name": "本地模型", "url": "http://127.0.0.1:8080/", "tag": "本地" }
+  ]
+}
