@@ -212,6 +212,28 @@ dialog textarea { resize: vertical; }
 .session .s-name, .repo .r-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .repo a { color: var(--accent); text-decoration: none; }
 .repo .r-commit { color: var(--muted); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lan { max-height: 360px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; }
+.lan-table { display: flex; flex-direction: column; }
+.lan-row {
+  display: grid; grid-template-columns: 120px minmax(0, 1fr) 96px 52px 66px;
+  gap: 8px; padding: 6px 10px; border-bottom: 1px solid var(--line);
+  font-size: 12px; align-items: baseline;
+}
+.lan-row:last-child { border-bottom: 0; }
+.lan-row.off { opacity: .55; }
+.lan-head { position: sticky; top: 0; z-index: 1; background: var(--panel); color: var(--muted); font-size: 11px; }
+.lan-ip { font: 12px ui-monospace, Consolas, monospace; color: var(--muted); }
+.lan-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lan-kind { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lan-state { color: #128a4a; }
+.lan-row.off .lan-state { color: var(--muted); }
+@media (prefers-color-scheme: dark) { .lan-state { color: #34d399; } }
+.lan-latency { color: var(--muted); font: 11px ui-monospace, Consolas, monospace; }
+.lan-empty { color: var(--muted); padding: 16px; text-align: center; font-size: 12px; }
+@media (max-width: 560px) {
+  .lan-row { grid-template-columns: 104px minmax(0, 1fr) 52px; }
+  .lan-kind, .lan-latency { display: none; }
+}
 .foot { color: var(--muted); font-size: 11px; padding: 0 0 30px; }
 .foot code { font: 11px ui-monospace, Consolas, monospace; }
 @media (max-width: 900px) {

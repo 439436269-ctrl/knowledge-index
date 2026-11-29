@@ -159,6 +159,44 @@ def disk_info(cfg: dict):
     return out
 
 
+def _ip_key(ip: str):
+    try:
+        return tuple(int(part) for part in (ip or "").split("."))
+    except ValueError:
+        return (999, 999, 999, 999)
+
+
+def load_lan(cfg: dict):
+    path = cfg.get("lan_devices") or ""
+    if not path or not os.path.isfile(path):
+        return {"available": False, "devices": []}
+    try:
+        with open(path, "r", encoding="utf-8") as fh:
+            data = json.load(fh)
+    except (OSError, ValueError):
+        return {"available": False, "devices": []}
+    devices = []
+    for item in data.get("devices", []):
+        devices.append({
+            "ip": item.get("ip") or "",
+            "label": item.get("label") or item.get("hostname") or item.get("kindLabel") or "",
+            "kind": item.get("kindLabel") or item.get("kind") or "",
+            "vendor": item.get("vendor") or "",
+            "online": bool(item.get("online")),
+            "latency": (item.get("latency") or {}).get("last"),
+            "web_url": item.get("webUrl") or "",
+        })
+    devices.sort(key=lambda d: (not d["online"], _ip_key(d["ip"])))
+    return {
+        "available": True,
+        "updated_at": data.get("updatedAt"),
+        "subnet": data.get("subnet"),
+        "total": len(devices),
+        "online": sum(1 for d in devices if d["online"]),
+        "devices": devices,
+    }
+
+
 def build_overview(index_stats: dict, index_online: bool):
     cfg = load_config()
     return {
@@ -169,4 +207,5 @@ def build_overview(index_stats: dict, index_online: bool):
         "disks": disk_info(cfg),
         "sessions": load_sessions(cfg),
         "bookmarks": cfg.get("bookmarks", []),
+        "lan": load_lan(cfg),
     }

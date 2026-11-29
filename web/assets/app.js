@@ -131,6 +131,42 @@ function renderSessions(sessions) {
   }
 }
 
+function renderLan(lan) {
+  const box = $("#lan");
+  box.textContent = "";
+  if (!lan || !lan.available) {
+    $("#lan-sub").textContent = "未配置设备数据（hub.machine.json 的 lan_devices）";
+    return;
+  }
+  const when = (lan.updated_at || "").replace("T", " ").slice(0, 16);
+  $("#lan-sub").textContent = lan.online + " / " + lan.total + " 在线 · 扫描于 " + when;
+  if (!lan.devices.length) {
+    box.append(el("div", "lan-empty", "暂无设备"));
+    return;
+  }
+  const table = el("div", "lan-table");
+  const head = el("div", "lan-row lan-head");
+  for (const title of ["IP", "名称", "类型", "状态", "延迟"]) head.append(el("span", "", title));
+  table.append(head);
+  for (const dev of lan.devices) {
+    const row = el("div", "lan-row" + (dev.online ? "" : " off"));
+    row.append(
+      el("span", "lan-ip", dev.ip),
+      el("span", "lan-name", dev.label || dev.vendor || "—"),
+      el("span", "lan-kind", dev.kind || ""),
+      el("span", "lan-state", dev.online ? "在线" : "离线"),
+      el("span", "lan-latency", dev.latency != null ? dev.latency + " ms" : "")
+    );
+    row.title = (dev.vendor || "") + (dev.web_url ? "\n" + dev.web_url : "");
+    if (dev.web_url) {
+      row.style.cursor = "pointer";
+      row.onclick = () => window.open(dev.web_url, "_blank", "noopener");
+    }
+    table.append(row);
+  }
+  box.append(table);
+}
+
 async function loadOverview() {
   try {
     const data = await api("/api/overview");
@@ -138,6 +174,7 @@ async function loadOverview() {
     renderBookmarks(data.bookmarks);
     renderDisks(data.disks);
     renderSessions(data.sessions);
+    renderLan(data.lan);
     const stats = data.index || {};
     $("#total").textContent = (stats.total || 0) + " 条";
     $("#stat-index").textContent = stats.total ? stats.total + " 条" : "不可读";
