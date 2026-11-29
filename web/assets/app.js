@@ -1,7 +1,7 @@
 "use strict";
 
 const $ = (sel) => document.querySelector(sel);
-const state = { q: "", source: "all", includeHidden: false };
+const state = { q: "", source: "all", includeHidden: false, lanSubnet: "" };
 const SOURCE_LABEL = {
   skills: "技能", repos: "仓库", feishu: "飞书",
   zspace: "NAS", local: "本地", manual: "手工",
@@ -131,24 +131,45 @@ function renderSessions(sessions) {
   }
 }
 
+function fmtSize(bytes) {
+  if (!bytes) return "0 B";
+  const units = ["B", "KB", "MB", "GB", "TB"];
+  let value = bytes;
+  let index = 0;
+  while (value >= 1024 && index < units.length - 1) { value /= 1024; index += 1; }
+  return value.toFixed(value >= 10 || index === 0 ? 0 : 1) + " " + units[index];
+}
+
 function renderLan(lan) {
   const box = $("#lan");
+  const nets = $("#lan-nets");
   box.textContent = "";
+  nets.textContent = "";
   if (!lan || !lan.available) {
     $("#lan-sub").textContent = "未配置设备数据（hub.machine.json 的 lan_devices）";
     return;
   }
-  const when = (lan.updated_at || "").replace("T", " ").slice(0, 16);
-  $("#lan-sub").textContent = lan.online + " / " + lan.total + " 在线 · 扫描于 " + when;
-  if (!lan.devices.length) {
-    box.append(el("div", "lan-empty", "暂无设备"));
-    return;
+  const current = lan.networks.find((n) => n.current) || lan.networks[0];
+  const selected = lan.networks.find((n) => n.subnet === state.lanSubnet) || current;
+  state.lanSubnet = selected.subnet;
+  const hasCurrent = lan.networks.some((n) => n.current);
+  $("#lan-sub").textContent = "本机 " + (lan.current_ip || "?") +
+    " · 当前网段 " + (lan.current_subnet || "未知") + " · " + lan.networks.length + " 个已扫描网段" +
+    (hasCurrent ? "" : " · 当前网络尚未扫描");
+  for (const net of lan.networks) {
+    const chip = el("button", "chip", "");
+    chip.type = "button";
+    chip.textContent = net.subnet + " " + net.online + "/" + net.total + (net.current ? " · 当前" : "");
+    chip.setAttribute("aria-pressed", String(net.subnet === selected.subnet));
+    chip.onclick = () => { state.lanSubnet = net.subnet; renderLan(lan); };
+    nets.append(chip);
   }
+  const when = (selected.updated_at || "").replace("T", " ").slice(0, 16);
   const table = el("div", "lan-table");
   const head = el("div", "lan-row lan-head");
   for (const title of ["IP", "名称", "类型", "状态", "延迟"]) head.append(el("span", "", title));
   table.append(head);
-  for (const dev of lan.devices) {
+  for (const dev of selected.devices) {
     const row = el("div", "lan-row" + (dev.online ? "" : " off"));
     row.append(
       el("span", "lan-ip", dev.ip),
@@ -165,6 +186,48 @@ function renderLan(lan) {
     table.append(row);
   }
   box.append(table);
+  const note = el("div", "lan-note", "扫描于 " + when + " · 换网络后数据不同，需重新扫描");
+  box.append(note);
+}
+
+function renderMedia(media) {
+  const box = $("#media");
+  box.textContent = "";
+  const roots = (media && media.roots) || [];
+  if (!roots.length) {
+    $("#media-sub").textContent = "未配置素材目录（hub.machine.json 的 media_roots）";
+    return;
+  }
+  $("#media-sub").textContent = roots.length + " 个目录";
+  const kindLabel = { video: "视频", script: "剧本", image: "图片", audio: "音频" };
+  for (const root of roots) {
+    const card = el("div", "media-root");
+    const head = el("div", "media-head");
+    head.append(
+      el("div", "media-title", root.label),
+      el("div", "media-meta", root.total + " 个 · " + fmtSize(root.bytes))
+    );
+    card.append(head);
+    const counts = el("div", "media-counts");
+    for (const key of ["video", "script", "image", "audio"]) {
+      if (root.counts[key]) counts.append(el("span", "media-tag", kindLabel[key] + " " + root.counts[key]));
+    }
+    card.append(counts);
+    const list = el("div", "media-list");
+    for (const file of root.recent) {
+      const row = el("div", "media-row");
+      row.append(
+        el("span", "media-kind", kindLabel[file.kind] || file.kind),
+        el("span", "media-name", file.name),
+        el("span", "media-time", file.mtime.slice(5, 16).replace("T", " "))
+      );
+      row.title = root.path + "\\" + file.rel;
+      row.onclick = () => copy(root.path + "\\" + file.rel, row);
+      list.append(row);
+    }
+    card.append(list);
+    box.append(card);
+  }
 }
 
 async function loadOverview() {
@@ -175,6 +238,7 @@ async function loadOverview() {
     renderDisks(data.disks);
     renderSessions(data.sessions);
     renderLan(data.lan);
+    renderMedia(data.media);
     const stats = data.index || {};
     $("#total").textContent = (stats.total || 0) + " 条";
     $("#stat-index").textContent = stats.total ? stats.total + " 条" : "不可读";

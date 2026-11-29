@@ -166,35 +166,126 @@ def _ip_key(ip: str):
         return (999, 999, 999, 999)
 
 
-def load_lan(cfg: dict):
-    path = cfg.get("lan_devices") or ""
-    if not path or not os.path.isfile(path):
-        return {"available": False, "devices": []}
+def _local_ip():
     try:
-        with open(path, "r", encoding="utf-8") as fh:
-            data = json.load(fh)
-    except (OSError, ValueError):
-        return {"available": False, "devices": []}
-    devices = []
-    for item in data.get("devices", []):
-        devices.append({
-            "ip": item.get("ip") or "",
-            "label": item.get("label") or item.get("hostname") or item.get("kindLabel") or "",
-            "kind": item.get("kindLabel") or item.get("kind") or "",
-            "vendor": item.get("vendor") or "",
-            "online": bool(item.get("online")),
-            "latency": (item.get("latency") or {}).get("last"),
-            "web_url": item.get("webUrl") or "",
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
+            sock.settimeout(1)
+            sock.connect(("8.8.8.8", 80))
+            return sock.getsockname()[0]
+    except OSError:
+        return None
+
+
+def _current_subnet():
+    ip = _local_ip()
+    if not ip or ip.count(".") != 3:
+        return None, None
+    return ip, ip.rsplit(".", 1)[0] + ".0/24"
+
+
+def _lan_files(cfg):
+    raw = cfg.get("lan_devices") or []
+    if isinstance(raw, str):
+        raw = [raw]
+    return [os.path.expanduser(path) for path in raw if path]
+
+
+def load_lan(cfg: dict):
+    files = _lan_files(cfg)
+    current_ip, current_subnet = _current_subnet()
+    networks = []
+    for path in files:
+        if not os.path.isfile(path):
+            continue
+        try:
+            with open(path, "r", encoding="utf-8") as fh:
+                data = json.load(fh)
+        except (OSError, ValueError):
+            continue
+        devices = []
+        for item in data.get("devices", []):
+            devices.append({
+                "ip": item.get("ip") or "",
+                "label": item.get("label") or item.get("hostname") or item.get("kindLabel") or "",
+                "kind": item.get("kindLabel") or item.get("kind") or "",
+                "vendor": item.get("vendor") or "",
+                "online": bool(item.get("online")),
+                "latency": (item.get("latency") or {}).get("last"),
+                "web_url": item.get("webUrl") or "",
+            })
+        devices.sort(key=lambda d: (not d["online"], _ip_key(d["ip"])))
+        subnet = data.get("subnet") or "未知网段"
+        networks.append({
+            "subnet": subnet,
+            "updated_at": data.get("updatedAt"),
+            "total": len(devices),
+            "online": sum(1 for d in devices if d["online"]),
+            "devices": devices,
+            "current": bool(current_subnet and subnet == current_subnet),
         })
-    devices.sort(key=lambda d: (not d["online"], _ip_key(d["ip"])))
+    networks.sort(key=lambda n: (not n["current"], n["subnet"]))
     return {
-        "available": True,
-        "updated_at": data.get("updatedAt"),
-        "subnet": data.get("subnet"),
-        "total": len(devices),
-        "online": sum(1 for d in devices if d["online"]),
-        "devices": devices,
+        "available": bool(networks),
+        "current_ip": current_ip,
+        "current_subnet": current_subnet,
+        "networks": networks,
     }
+
+
+MEDIA_TYPES = {
+    "video": {".mp4", ".mov", ".webm", ".mkv", ".avi"},
+    "script": {".md", ".txt", ".json", ".srt"},
+    "image": {".jpg", ".jpeg", ".png", ".webp", ".gif"},
+    "audio": {".wav", ".mp3", ".m4a", ".flac", ".ogg"},
+}
+
+
+def load_media(cfg: dict):
+    roots = cfg.get("media_roots") or []
+    out = []
+    for item in roots:
+        path = os.path.expanduser(item.get("path") or "")
+        if not os.path.isdir(path):
+            continue
+        counts = {key: 0 for key in MEDIA_TYPES}
+        total = 0
+        total_bytes = 0
+        recent = []
+        base_depth = path.rstrip("\\/").count(os.sep)
+        for dirpath, dirnames, filenames in os.walk(path):
+            dirnames[:] = [d for d in dirnames if not d.startswith(".") and d not in ("node_modules", "__pycache__", ".git")]
+            if dirpath.count(os.sep) - base_depth >= 4:
+                dirnames[:] = []
+            for name in filenames:
+                ext = os.path.splitext(name)[1].lower()
+                kind = next((key for key, exts in MEDIA_TYPES.items() if ext in exts), None)
+                if not kind:
+                    continue
+                full = os.path.join(dirpath, name)
+                try:
+                    stat = os.stat(full)
+                except OSError:
+                    continue
+                counts[kind] += 1
+                total += 1
+                total_bytes += stat.st_size
+                recent.append({
+                    "name": name,
+                    "rel": os.path.relpath(full, path),
+                    "kind": kind,
+                    "size": stat.st_size,
+                    "mtime": datetime.fromtimestamp(stat.st_mtime).isoformat(timespec="seconds"),
+                })
+        recent.sort(key=lambda r: r["mtime"], reverse=True)
+        out.append({
+            "label": item.get("label") or os.path.basename(path),
+            "path": path,
+            "total": total,
+            "bytes": total_bytes,
+            "counts": counts,
+            "recent": recent[:8],
+        })
+    return {"roots": out}
 
 
 def build_overview(index_stats: dict, index_online: bool):
@@ -208,4 +299,5 @@ def build_overview(index_stats: dict, index_online: bool):
         "sessions": load_sessions(cfg),
         "bookmarks": cfg.get("bookmarks", []),
         "lan": load_lan(cfg),
+        "media": load_media(cfg),
     }

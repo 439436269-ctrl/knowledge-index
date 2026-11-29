@@ -64,14 +64,17 @@ python serve-index.py --index index.json --manual manual.json
 | 本地模型服务 | `MANIFEST.md` §3 端口表 + TCP 探活（运行中高亮，附实测 tok/s） |
 | 技能域 / 仓库 | 索引里的 `skills` / `repos` 条目 |
 | 最近会话 | `sessions/*` 按 mtime |
-| 局域网设备 | `lan_devices` 指向的扫描缓存（如 device-app 的 `devices.json`），在线/离线、类型、延迟 |
+| 局域网设备 | `lan_devices`（一个或多个扫描缓存，按网段切分）；在线/离线、类型、延迟 |
+| 视频 · 剧本 · 素材 | `media_roots` 目录扫描：视频/剧本/图片/音频计数 + 最近文件 |
 | 磁盘 / 快捷入口 | 配置里的 `disk_roots` / `bookmarks` |
 
 - 接口：`/api/overview`、`/api/skills`、`/api/repos`
 - 本机路径与入口写 `hub.machine.json`（gitignore，样例见 `hub.example.json`）；
-  不配置时用通用默认值（`~/models/MANIFEST.md`、`$DSH_HOME/sessions`、无磁盘、无书签、无设备）。
-- 局域网设备读的是扫描缓存（`devices.json`），**不做实时扫描**；数据更新时间显示在区块标题旁。
-  可用 `skill lan-device-center` 的扫描脚本刷新缓存。
+  不配置时用通用默认值（`~/models/MANIFEST.md`、`$DSH_HOME/sessions`、无磁盘、无书签、无设备、无素材）。
+- 局域网设备读的是扫描缓存（`devices.json`），**不做实时扫描**；`lan_devices` 可给多个文件，
+  页面按 `subnet` 切分，并标出本机当前网段；当前网段没扫过时显示「当前网络尚未扫描」。
+  换网络后需要重新扫描缓存（`skill lan-device-center` 的扫描脚本）。
+- 媒体目录扫描限深度 4，统计视频/剧本/图片/音频并列出最近 8 个文件；点击行复制完整路径。
 - 只读：不启动/停止任何服务。
 
 增量刷新（只重扫本次动过的来源，其余沿用上一份索引）：

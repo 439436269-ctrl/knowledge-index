@@ -213,6 +213,21 @@ dialog textarea { resize: vertical; }
 .repo a { color: var(--accent); text-decoration: none; }
 .repo .r-commit { color: var(--muted); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lan { max-height: 360px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; }
+.lan-nets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.lan-note { color: var(--muted); font-size: 11px; padding: 6px 10px 0; }
+.media { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 10px; }
+.media-root { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; min-width: 0; }
+.media-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.media-title { font-weight: 650; font-size: 13px; }
+.media-meta { color: var(--muted); font-size: 11px; }
+.media-counts { display: flex; flex-wrap: wrap; gap: 6px; margin: 7px 0; }
+.media-tag { font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 0 8px; line-height: 18px; }
+.media-list { display: flex; flex-direction: column; gap: 2px; }
+.media-row { display: flex; gap: 8px; align-items: baseline; font-size: 11px; padding: 2px 0; border-top: 1px dashed var(--line); cursor: pointer; }
+.media-row:hover { color: var(--accent); }
+.media-kind { flex: 0 0 auto; color: var(--muted); font-size: 10px; }
+.media-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.media-time { flex: 0 0 auto; color: var(--muted); font: 10px ui-monospace, Consolas, monospace; }
 .lan-table { display: flex; flex-direction: column; }
 .lan-row {
   display: grid; grid-template-columns: 120px minmax(0, 1fr) 96px 52px 66px;
