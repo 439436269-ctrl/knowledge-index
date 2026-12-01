@@ -38,15 +38,12 @@ const IMAGE_BRANDS = ["Seedream 5.5", "Seedream 4.0"];
 const VIDEO_BRANDS = ["Seedance 1.5", "Seedance 1.0"];
 
 const makeInitialNodes = (): Node[] => [
-  { id: "p1", type: "prompt", position: { x: 120, y: 170 }, data: { text: "1girl, solo, illustration, best quality, detailed eyes, cherry blossoms" } },
-  { id: "g1", type: "gen", position: { x: 520, y: 120 }, data: { width: 1024, height: 1024, steps: 28, cfg: 6, seed: -1 } },
-  { id: "v1", type: "video", position: { x: 520, y: 560 }, data: { width: 480, height: 864, length: 73, steps: 4, seed: -1 } },
+  { id: "img1", type: "image", position: { x: 80, y: 120 }, data: { src: "/api/comfy/8188/view?filename=canvas_00004_.png&subfolder=&type=output" } },
+  { id: "g1", type: "gen", position: { x: 560, y: 120 }, data: { width: 1024, height: 1024, steps: 28, cfg: 6, seed: -1, brand: "Seedream 5.5", prompt: "" } },
+  { id: "v1", type: "video", position: { x: 560, y: 760 }, data: { width: 480, height: 864, length: 73, steps: 4, seed: -1, brand: "Seedance 1.5", prompt: "" } },
 ];
 
-const makeInitialEdges = (): Edge[] => [
-  { id: "e-p1-g1", source: "p1", target: "g1", sourceHandle: "text" },
-  { id: "e-p1-v1", source: "p1", target: "v1", sourceHandle: "text" },
-];
+const makeInitialEdges = (): Edge[] => [];
 
 export default function App() {
   const [projectsState] = useState(() => loadProjects());
@@ -96,10 +93,10 @@ export default function App() {
     updateNode(id, { [key]: value });
   }, [updateNode]);
 
-  const promptFor = useCallback((nodeId: string): string => {
-    const edge = edges.find((item) => item.target === nodeId);
-    const source = edge ? nodes.find((node) => node.id === edge.source) : undefined;
-    return ((source?.data?.text as string) || "").trim();
+  const promptFor = useCallback((node: Node): string => {
+    const edge = edges.find((item) => item.target === node.id);
+    const source = edge ? nodes.find((item) => item.id === edge.source) : undefined;
+    return ((source?.data?.text as string) || (node.data.prompt as string) || "").trim();
   }, [edges, nodes]);
 
   const runImage = useCallback(async (id: string, opts: {
@@ -164,10 +161,12 @@ export default function App() {
   const onGenerateImage = useCallback((id: string) => {
     const node = nodes.find((item) => item.id === id);
     if (!node) return;
-    const prompt = promptFor(id);
-    if (!prompt) { updateNode(id, { status: "提示词为空（从提示词节点连线）" }); return; }
+    const prompt = promptFor(node);
+    if (!prompt) { updateNode(id, { status: "先写提示词（点选节点，在下方输入）" }); return; }
+    const history = [...((node.data.history as string[]) || []), prompt].slice(-20);
+    updateNode(id, { history });
     runImage(id, {
-      prompt, model: node.data.model as string,
+      prompt,
       width: (node.data.width as number) || 1024,
       height: (node.data.height as number) || 1024,
       steps: (node.data.steps as number) || 28,
@@ -179,8 +178,10 @@ export default function App() {
   const onGenerateVideo = useCallback((id: string) => {
     const node = nodes.find((item) => item.id === id);
     if (!node) return;
-    const prompt = promptFor(id);
-    if (!prompt) { updateNode(id, { status: "提示词为空（从提示词节点连线）" }); return; }
+    const prompt = promptFor(node);
+    if (!prompt) { updateNode(id, { status: "先写提示词（点选节点，在下方输入）" }); return; }
+    const history = [...((node.data.history as string[]) || []), prompt].slice(-20);
+    updateNode(id, { history });
     runVideo(id, {
       prompt,
       width: (node.data.width as number) || 480,
@@ -193,11 +194,11 @@ export default function App() {
 
   const displayNodes = useMemo(() => nodes.map((node) => {
     if (node.type === "prompt") return { ...node, data: { ...node.data, onChange: onChangeText } };
-    if (node.type === "gen") return { ...node, data: { ...node.data, models, onGenerate: onGenerateImage, onField } };
-    if (node.type === "video") return { ...node, data: { ...node.data, onGenerate: onGenerateVideo, onField } };
+    if (node.type === "gen") return { ...node, data: { ...node.data, brands: IMAGE_BRANDS, onGenerate: onGenerateImage, onField } };
+    if (node.type === "video") return { ...node, data: { ...node.data, brands: VIDEO_BRANDS, onGenerate: onGenerateVideo, onField } };
     if (node.type === "image") return { ...node, data: { ...node.data, onField } };
     return node;
-  }), [nodes, models, onGenerateImage, onGenerateVideo, onField, onChangeText]);
+  }), [nodes, onGenerateImage, onGenerateVideo, onField, onChangeText]);
 
   const onConnect = useCallback((connection: Connection) => {
     setEdges((current) => addEdge({ ...connection, id: "e-" + connection.source + "-" + connection.target }, current));
@@ -206,8 +207,8 @@ export default function App() {
   const addNode = useCallback((type: "prompt" | "gen" | "image" | "video", extra: Record<string, unknown> = {}) => {
     const id = type + "-" + Date.now().toString(36);
     const data = type === "prompt" ? { text: "" }
-      : type === "gen" ? { width: 1024, height: 1024, steps: 28, cfg: 6, seed: -1, brand: IMAGE_BRANDS[0] }
-      : type === "video" ? { width: 480, height: 864, length: 73, steps: 4, seed: -1, brand: VIDEO_BRANDS[0] }
+      : type === "gen" ? { width: 1024, height: 1024, steps: 28, cfg: 6, seed: -1, brand: IMAGE_BRANDS[0], prompt: "" }
+      : type === "video" ? { width: 480, height: 864, length: 73, steps: 4, seed: -1, brand: VIDEO_BRANDS[0], prompt: "" }
       : { src: "" };
     setNodes((current) => [...current, {
       id, type,
@@ -224,12 +225,10 @@ export default function App() {
     if (!prompt) { showToast("先写提示词"); return; }
     const [width, height] = barSize.split("x").map(Number);
     if (barMode === "image") {
-      const model = models[0];
-      if (!model) { showToast("图像服务不可用"); return; }
-      const id = addNode("gen", { width, height, model, brand: barModel });
-      await runImage(id, { prompt, model, width, height, steps: 28, cfg: 6, seed: -1 });
+      const id = addNode("gen", { width, height, brand: barModel, prompt });
+      await runImage(id, { prompt, width, height, steps: 28, cfg: 6, seed: -1 });
     } else {
-      const id = addNode("video", { width, height, length: 73, steps: 4, brand: barModel });
+      const id = addNode("video", { width, height, length: 73, steps: 4, brand: barModel, prompt });
       await runVideo(id, { prompt, width, height, length: 73, steps: 4, seed: -1 });
     }
     setBarPrompt("");

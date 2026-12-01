@@ -18,9 +18,9 @@ export default function ImageNode({ id, data, selected }: NodeProps) {
     form.append("overwrite", "true");
     fetch("/api/upload/image", { method: "POST", body: form })
       .then((res) => res.json())
-      .then((data: { name?: string; subfolder?: string }) => {
-        if (data && data.name) {
-          update(viewUrl({ filename: data.name, subfolder: data.subfolder || "", type: "input" }));
+      .then((payload: { name?: string; subfolder?: string }) => {
+        if (payload && payload.name) {
+          update(viewUrl({ filename: payload.name, subfolder: payload.subfolder || "", type: "input" }));
         } else {
           fallback(file);
         }
@@ -34,6 +34,17 @@ export default function ImageNode({ id, data, selected }: NodeProps) {
     reader.readAsDataURL(file);
   };
 
+  const name = (() => {
+    if (!src) return "图片 / 素材";
+    if (src.startsWith("data:")) return "上传的图片";
+    try {
+      const parsed = new URL(src, window.location.origin);
+      return decodeURIComponent(parsed.searchParams.get("filename") || "图片 / 素材");
+    } catch {
+      return "图片 / 素材";
+    }
+  })();
+
   return (
     <div
       className={"node image" + (selected ? " selected" : "")}
@@ -44,32 +55,43 @@ export default function ImageNode({ id, data, selected }: NodeProps) {
         if (file && file.type.startsWith("image/")) readFile(file);
       }}
     >
-      <div className="node-head"><span>图片 / 素材</span></div>
-      <div className="node-body">
-        {src ? <img className="gen-image" src={src} alt="素材" /> : <div className="image-empty">把图片拖进来，或粘贴 URL</div>}
-        <label className="field">图片 URL
-          <input
-            className="nodrag"
-            value={url}
-            placeholder="https://… 或 /api/comfy/…"
-            onChange={(event) => {
-              setUrl(event.target.value);
-              if (!event.target.value.startsWith("data:")) update(event.target.value);
-            }}
-          />
-        </label>
-        <label className="field">本地文件（任意大小）
-          <input
-            className="nodrag"
-            type="file"
-            accept="image/*"
-            onChange={(event) => {
-              const file = event.target.files?.[0];
-              if (file) readFile(file);
-            }}
-          />
-        </label>
+      <div className="node-label">🖼 {name}</div>
+      <div className="node-canvas">
+        {src ? (
+          <img className="node-image" src={src} alt={name} />
+        ) : (
+          <div className="node-placeholder">
+            <span className="ph-icon">🖼</span>
+            <em>把图片拖进来</em>
+          </div>
+        )}
       </div>
+      {selected ? (
+        <div className="node-chat">
+          <label className="field">图片 URL
+            <input
+              className="nodrag"
+              value={url}
+              placeholder="https://… 或 /api/comfy/…"
+              onChange={(event) => {
+                setUrl(event.target.value);
+                if (!event.target.value.startsWith("data:")) update(event.target.value);
+              }}
+            />
+          </label>
+          <label className="field">本地文件（任意大小）
+            <input
+              className="nodrag"
+              type="file"
+              accept="image/*"
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                if (file) readFile(file);
+              }}
+            />
+          </label>
+        </div>
+      ) : null}
       <Handle type="source" position={Position.Right} id="image" />
     </div>
   );

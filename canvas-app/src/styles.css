@@ -134,6 +134,43 @@ body {
 }
 .node.selected .node-canvas { border-color: rgba(107, 140, 255, .75); box-shadow: 0 0 0 1px rgba(107, 140, 255, .45); }
 
+/* 选中节点下方的文本框面板（tapnow 风格） */
+.node-chat {
+  margin-top: 8px; background: rgba(22, 25, 31, .97);
+  border: 1px solid rgba(255, 255, 255, .12); border-radius: 14px;
+  padding: 10px; display: flex; flex-direction: column; gap: 8px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .5);
+}
+.chat-input {
+  width: 100%; min-height: 64px; resize: vertical; border: 0; outline: none;
+  background: transparent; color: var(--text); font: inherit; font-size: 12px;
+  line-height: 1.5; padding: 2px;
+}
+.chat-input::placeholder { color: #6f7681; }
+.chat-row { display: flex; gap: 6px; align-items: center; }
+.chat-row select {
+  flex: 1; min-width: 0; border: 1px solid var(--line);
+  background: rgba(255, 255, 255, .05); color: #cfd4dc;
+  border-radius: 8px; padding: 4px 6px; font: inherit; font-size: 10px;
+}
+.chat-seed {
+  width: 54px; border: 1px solid var(--line); background: rgba(255, 255, 255, .05);
+  color: #cfd4dc; border-radius: 8px; padding: 4px 6px; font: inherit; font-size: 10px;
+}
+.chat-send {
+  width: 30px; height: 30px; border-radius: 999px; border: 0;
+  background: #f2f4f8; color: #101216; font-size: 14px; cursor: pointer; flex: 0 0 auto;
+}
+.chat-send:hover { background: #fff; }
+.chat-send:disabled { opacity: .5; cursor: default; }
+.chat-history { display: flex; flex-direction: column; gap: 4px; }
+.chat-history-item {
+  text-align: left; border: 0; background: rgba(255, 255, 255, .04);
+  color: var(--muted); border-radius: 8px; padding: 5px 8px; font: inherit; font-size: 10px;
+  cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.chat-history-item:hover { color: var(--text); background: rgba(255, 255, 255, .08); }
+
 /* 提示词节点 */
 .node.prompt .node-canvas { padding: 10px; min-height: auto; display: block; }
 .node.prompt textarea {

@@ -18,6 +18,9 @@ const SIZES = [
 ];
 
 export default function VideoNode({ id, data, selected }: NodeProps) {
+  const brands = (data.brands as string[]) || ["Seedance 1.5"];
+  const [brand, setBrand] = useState((data.brand as string) || brands[0]);
+  const [prompt, setPrompt] = useState((data.prompt as string) || "");
   const [size, setSize] = useState(`${data.width || 480}x${data.height || 864}`);
   const [length, setLength] = useState(String(data.length || 73));
   const [steps, setSteps] = useState(String(data.steps || 4));
@@ -26,7 +29,7 @@ export default function VideoNode({ id, data, selected }: NodeProps) {
   const running = !!data.running;
   const status = (data.status as string) || "";
   const video = (data.videoUrl as string) || "";
-  const brand = (data.brand as string) || "Seedance 1.5";
+  const history = (data.history as string[]) || [];
   const onGenerate = data.onGenerate as ((id: string) => void) | undefined;
   const onField = data.onField as ((id: string, key: string, value: unknown) => void) | undefined;
 
@@ -49,36 +52,66 @@ export default function VideoNode({ id, data, selected }: NodeProps) {
           {running ? "…" : "▶"}
         </button>
       </div>
-      <details className="node-params nodrag">
-        <summary>参数</summary>
-        <label className="field">尺寸
-          <select className="nodrag" value={size} onChange={(event) => {
-            const [w, h] = event.target.value.split("x").map(Number);
-            setSize(event.target.value);
-            onField?.(id, "size", { width: w, height: h });
-          }}>
-            {SIZES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-          </select>
-        </label>
-        <div className="row">
-          <label className="field">时长
+
+      {selected ? (
+        <div className="node-chat">
+          <textarea
+            className="chat-input nodrag"
+            value={prompt}
+            placeholder="描述镜头、动作、运镜与声音，例如：9:16 竖屏构图，海浪缓慢推近，远处海鸥掠过"
+            onChange={(event) => {
+              setPrompt(event.target.value);
+              onField?.(id, "prompt", event.target.value);
+            }}
+          />
+          <div className="chat-row">
+            <select className="nodrag" value={brand} onChange={(event) => {
+              setBrand(event.target.value);
+              onField?.(id, "brand", event.target.value);
+            }}>
+              {brands.map((name) => <option key={name} value={name}>{name}</option>)}
+            </select>
+            <select className="nodrag" value={size} onChange={(event) => {
+              const [w, h] = event.target.value.split("x").map(Number);
+              setSize(event.target.value);
+              onField?.(id, "size", { width: w, height: h });
+            }}>
+              {SIZES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            </select>
             <select className="nodrag" value={length} onChange={(event) => {
               setLength(event.target.value);
               onField?.(id, "length", Number(event.target.value));
             }}>
               {FRAMES.map(([value, label]) => <option key={String(value)} value={String(value)}>{label}</option>)}
             </select>
-          </label>
-          <label className="field">步数<input className="nodrag" type="number" value={steps} onChange={(event) => {
-            setSteps(event.target.value);
-            onField?.(id, "steps", Number(event.target.value) || 4);
-          }} /></label>
+            <button className="nodrag chat-send" disabled={running} onClick={() => onGenerate?.(id)}>↑</button>
+          </div>
+          <details className="node-params nodrag">
+            <summary>步数 / 种子</summary>
+            <div className="row">
+              <label className="field">步数<input className="nodrag" type="number" value={steps} onChange={(event) => {
+                setSteps(event.target.value);
+                onField?.(id, "steps", Number(event.target.value) || 4);
+              }} /></label>
+              <label className="field">种子<input className="nodrag" type="number" value={seed} onChange={(event) => {
+                setSeed(event.target.value);
+                onField?.(id, "seed", Number(event.target.value));
+              }} /></label>
+            </div>
+          </details>
+          {history.length ? (
+            <div className="chat-history">
+              {history.slice(-3).map((item, index) => (
+                <button key={index} className="chat-history-item nodrag" onClick={() => {
+                  setPrompt(item);
+                  onField?.(id, "prompt", item);
+                }}>{item}</button>
+              ))}
+            </div>
+          ) : null}
         </div>
-        <label className="field">种子<input className="nodrag" type="number" value={seed} onChange={(event) => {
-          setSeed(event.target.value);
-          onField?.(id, "seed", Number(event.target.value));
-        }} /></label>
-      </details>
+      ) : null}
+
       <Handle type="target" position={Position.Left} id="text" />
     </div>
   );
