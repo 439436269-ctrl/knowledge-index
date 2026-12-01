@@ -65,11 +65,23 @@ export default function VideoNode({ id, data, selected }: NodeProps) {
             }}
           />
           <div className="chat-row">
-            <select className="nodrag" value={brand} onChange={(event) => {
-              setBrand(event.target.value);
-              onField?.(id, "brand", event.target.value);
+            <select className="nodrag" value={brand.startsWith("本地") ? "local:h3" : "brand:" + brand} onChange={(event) => {
+              const value = event.target.value;
+              if (value.startsWith("local:")) {
+                setBrand("本地 · H3（8190）");
+                onField?.(id, "brand", "本地 · H3（8190）");
+              } else {
+                const name = value.slice("brand:".length);
+                setBrand(name);
+                onField?.(id, "brand", name);
+              }
             }}>
-              {brands.map((name) => <option key={name} value={name}>{name}</option>)}
+              <optgroup label="自家模型">
+                {brands.map((name) => <option key={name} value={"brand:" + name}>{name}</option>)}
+              </optgroup>
+              <optgroup label="本地模型">
+                <option value="local:h3">本地 · H3（8190）</option>
+              </optgroup>
             </select>
             <select className="nodrag" value={size} onChange={(event) => {
               const [w, h] = event.target.value.split("x").map(Number);

@@ -10,6 +10,7 @@ const SIZES = [
 
 export default function GenNode({ id, data, selected }: NodeProps) {
   const brands = (data.brands as string[]) || ["Seedream 5.5"];
+  const localModels = (data.models as string[]) || [];
   const [brand, setBrand] = useState((data.brand as string) || brands[0]);
   const [prompt, setPrompt] = useState((data.prompt as string) || "");
   const [size, setSize] = useState(`${data.width || 1024}x${data.height || 1024}`);
@@ -56,11 +57,28 @@ export default function GenNode({ id, data, selected }: NodeProps) {
             }}
           />
           <div className="chat-row">
-            <select className="nodrag" value={brand} onChange={(event) => {
-              setBrand(event.target.value);
-              onField?.(id, "brand", event.target.value);
+            <select className="nodrag" value={brand.startsWith("本地") ? "local:" + ((data.model as string) || "") : "brand:" + brand} onChange={(event) => {
+              const value = event.target.value;
+              if (value.startsWith("local:")) {
+                const name = value.slice("local:".length);
+                setBrand("本地 · " + name.replace(/\.safetensors$/, ""));
+                onField?.(id, "model", name);
+                onField?.(id, "brand", "本地 · " + name.replace(/\.safetensors$/, ""));
+              } else {
+                const name = value.slice("brand:".length);
+                setBrand(name);
+                onField?.(id, "brand", name);
+                onField?.(id, "model", localModels[0] || "");
+              }
             }}>
-              {brands.map((name) => <option key={name} value={name}>{name}</option>)}
+              <optgroup label="自家模型">
+                {brands.map((name) => <option key={name} value={"brand:" + name}>{name}</option>)}
+              </optgroup>
+              <optgroup label="本地模型">
+                {localModels.map((name) => (
+                  <option key={name} value={"local:" + name}>本地 · {name.replace(/\.safetensors$/, "")}</option>
+                ))}
+              </optgroup>
             </select>
             <select className="nodrag" value={size} onChange={(event) => {
               const [w, h] = event.target.value.split("x").map(Number);

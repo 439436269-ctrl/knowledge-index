@@ -60,7 +60,7 @@ export default function App() {
   const [barPrompt, setBarPrompt] = useState("");
   const [barMode, setBarMode] = useState<"image" | "video">("image");
   const [barSize, setBarSize] = useState("1024x1024");
-  const [barModel, setBarModel] = useState(IMAGE_BRANDS[0]);
+  const [barModel, setBarModel] = useState("brand:" + IMAGE_BRANDS[0]);
 
   const showToast = useCallback((text: string) => {
     setToast(text);
@@ -167,6 +167,7 @@ export default function App() {
     updateNode(id, { history });
     runImage(id, {
       prompt,
+      model: node.data.model as string,
       width: (node.data.width as number) || 1024,
       height: (node.data.height as number) || 1024,
       steps: (node.data.steps as number) || 28,
@@ -194,7 +195,7 @@ export default function App() {
 
   const displayNodes = useMemo(() => nodes.map((node) => {
     if (node.type === "prompt") return { ...node, data: { ...node.data, onChange: onChangeText } };
-    if (node.type === "gen") return { ...node, data: { ...node.data, brands: IMAGE_BRANDS, onGenerate: onGenerateImage, onField } };
+    if (node.type === "gen") return { ...node, data: { ...node.data, brands: IMAGE_BRANDS, models, onGenerate: onGenerateImage, onField } };
     if (node.type === "video") return { ...node, data: { ...node.data, brands: VIDEO_BRANDS, onGenerate: onGenerateVideo, onField } };
     if (node.type === "image") return { ...node, data: { ...node.data, onField } };
     return node;
@@ -220,15 +221,31 @@ export default function App() {
 
   const refCount = useMemo(() => nodes.filter((node) => node.type === "image").length, [nodes]);
 
+  const imageModelOptions = useMemo(() => [
+    ...IMAGE_BRANDS.map((name) => ({ value: "brand:" + name, label: name })),
+    ...models.map((name) => ({ value: "local:" + name, label: "本地 · " + name.replace(/\.safetensors$/, "") })),
+  ], [models]);
+
+  const resolveImageModel = useCallback((value: string): { model: string; brand: string } => {
+    if (value.startsWith("local:")) {
+      const name = value.slice("local:".length);
+      return { model: name, brand: "本地 · " + name.replace(/\.safetensors$/, "") };
+    }
+    return { model: models[0] || "", brand: value.slice("brand:".length) };
+  }, [models]);
+
   const submitFromBar = useCallback(async () => {
     const prompt = barPrompt.trim();
     if (!prompt) { showToast("先写提示词"); return; }
     const [width, height] = barSize.split("x").map(Number);
     if (barMode === "image") {
-      const id = addNode("gen", { width, height, brand: barModel, prompt });
-      await runImage(id, { prompt, width, height, steps: 28, cfg: 6, seed: -1 });
+      const resolved = resolveImageModel(barModel);
+      if (!resolved.model) { showToast("没有可用模型"); return; }
+      const id = addNode("gen", { width, height, model: resolved.model, brand: resolved.brand, prompt });
+      await runImage(id, { prompt, model: resolved.model, width, height, steps: 28, cfg: 6, seed: -1 });
     } else {
-      const id = addNode("video", { width, height, length: 73, steps: 4, brand: barModel, prompt });
+      const brand = barModel.startsWith("local:") ? "本地 · H3（8190）" : barModel.slice("brand:".length);
+      const id = addNode("video", { width, height, length: 73, steps: 4, brand, prompt });
       await runVideo(id, { prompt, width, height, length: 73, steps: 4, seed: -1 });
     }
     setBarPrompt("");
@@ -361,7 +378,7 @@ export default function App() {
             const mode = event.target.value as "image" | "video";
             setBarMode(mode);
             setBarSize(mode === "image" ? "1024x1024" : "480x864");
-            setBarModel(mode === "image" ? IMAGE_BRANDS[0] : VIDEO_BRANDS[0]);
+            setBarModel("brand:" + (mode === "image" ? IMAGE_BRANDS[0] : VIDEO_BRANDS[0]));
           }}>
             <option value="image">图片</option>
             <option value="video">视频</option>
@@ -370,9 +387,12 @@ export default function App() {
             {sizes.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select>
           <select className="pb-select" value={barModel} onChange={(event) => setBarModel(event.target.value)}>
-            {(barMode === "image" ? IMAGE_BRANDS : VIDEO_BRANDS).map((name) => (
-              <option key={name} value={name}>{name}</option>
-            ))}
+            {barMode === "image"
+              ? imageModelOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)
+              : [
+                  ...VIDEO_BRANDS.map((name) => ({ value: "brand:" + name, label: name })),
+                  { value: "local:h3", label: "本地 · H3（8190）" },
+                ].map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
           </select>
           <span className="pb-credit">⚡ 5</span>
           <button className="pb-send" onClick={submitFromBar} title="生成">↑</button>
