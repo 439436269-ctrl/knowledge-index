@@ -32,6 +32,8 @@ import re
 import sys
 import threading
 import traceback
+import urllib.error
+import urllib.request
 from datetime import datetime, timezone, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, unquote, urlsplit
@@ -46,6 +48,7 @@ DEFAULT_INDEX = os.path.join(ROOT, "index.json")
 DEFAULT_MANUAL = os.path.join(ROOT, "manual.json")
 CST = timezone(timedelta(hours=8))
 MAX_BODY = 1 << 20
+COMFY_BASE = os.environ.get("COMFY_BASE", "http://127.0.0.1:8188")
 _lock = threading.Lock()
 _index_cache = {"mtime": None, "data": None}
 _manual_cache = {"mtime": None, "data": None}
@@ -304,6 +307,27 @@ class Handler(BaseHTTPRequestHandler):
         manual = load_manual(manual_path)
         return index, manual
 
+    def _comfy(self, method, target, payload=None, timeout=90):
+        req = urllib.request.Request(COMFY_BASE + target, data=payload, method=method)
+        if payload is not None:
+            req.add_header("Content-Type", "application/json")
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return resp.status, resp.read(), resp.headers.get("Content-Type", "application/json")
+        except urllib.error.HTTPError as exc:
+            return exc.code, exc.read(), "application/json"
+
+    def _comfy_models(self, target="/object_info/CheckpointLoaderSimple"):
+        status, raw, _ = self._comfy("GET", target)
+        if status != 200:
+            return status, {"error": "comfy unreachable", "status": status}
+        try:
+            data = json.loads(raw.decode("utf-8"))
+            names = data["CheckpointLoaderSimple"]["input"]["required"]["ckpt_name"][0]
+        except (ValueError, KeyError, IndexError, TypeError):
+            return 200, {"checkpoints": []}
+        return 200, {"ok": True, "base": COMFY_BASE, "checkpoints": list(names)}
+
     def do_GET(self):
         parsed = urlsplit(self.path)
         path = unquote(parsed.path)
@@ -315,6 +339,11 @@ class Handler(BaseHTTPRequestHandler):
                     return self._send(500, {"error": "web/index.html 不存在；用 --web-dir 指定前端目录"})
                 return self._send(200, served[1], served[0])
             if path.startswith("/assets/"):
+                served = serve_static(self.server.web_dir, path.lstrip("/"))
+                if served is None:
+                    return self._send(404, {"error": "not found"})
+                return self._send(200, served[1], served[0])
+            if path.endswith(".html") and path != "/":
                 served = serve_static(self.server.web_dir, path.lstrip("/"))
                 if served is None:
                     return self._send(404, {"error": "not found"})
@@ -341,6 +370,15 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/categories":
                 index, manual = self._paths()
                 return self._send(200, categories_summary(index, manual))
+            if path == "/api/comfy/models":
+                code, data = self._comfy_models()
+                return self._send(code, data)
+            if path == "/api/comfy/view":
+                status, raw, ctype = self._comfy("GET", "/view?" + parsed.query)
+                return self._send(status, raw, ctype)
+            if path.startswith("/api/comfy/history/"):
+                status, raw, ctype = self._comfy("GET", "/history/" + path.rsplit("/", 1)[-1])
+                return self._send(status, raw, ctype)
             if path == "/api/search":
                 index, manual = self._paths()
                 include = query.get("include_hidden", ["0"])[0] in ("1", "true", "yes")
@@ -393,6 +431,9 @@ class Handler(BaseHTTPRequestHandler):
                     hidden.append(ident)
                 save_manual(self.server.manual_path, manual)
                 return self._send(200, {"hidden": hidden})
+            if path == "/api/comfy/prompt":
+                status, raw, _ = self._comfy("POST", "/prompt", json.dumps(body).encode("utf-8"))
+                return self._send(status, raw, "application/json; charset=utf-8")
             return self._send(404, {"error": "not found"})
         except ValueError as exc:
             return self._send(400, {"error": str(exc)})

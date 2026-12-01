@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 画布 · 知识索引</title>
+<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="/assets/canvas.css">
+</head>
+<body class="canvas-page">
+<header class="canvas-top">
+  <a class="back" href="/">← 索引</a>
+  <h1>AI 画布</h1>
+  <span id="comfy" class="pill">ComfyUI 检测中…</span>
+  <div class="grow"></div>
+  <button id="addPrompt" class="ghost">＋ 提示词</button>
+  <button id="addGen" class="ghost">＋ 生成</button>
+  <button id="addImage" class="ghost">＋ 图片</button>
+  <button id="save" class="ghost">保存</button>
+  <button id="clear" class="ghost">清空</button>
+</header>
+
+<div id="canvas" class="canvas">
+  <svg id="edges" class="edges"></svg>
+  <div id="nodes" class="nodes"></div>
+  <div class="hint">滚轮缩放 · 拖空白平移 · 从节点输出端口拖到输入端口连线 · 生成节点调本机 ComfyUI</div>
+</div>
+
+<template id="tpl-prompt">
+  <div class="node">
+    <div class="node-head"><span class="node-title">提示词</span><button class="node-x" title="删除">×</button></div>
+    <div class="node-body">
+      <textarea class="prompt-text" placeholder="正向提示词"></textarea>
+    </div>
+    <div class="port out" data-port="text"></div>
+  </div>
+</template>
+
+<template id="tpl-gen">
+  <div class="node gen">
+    <div class="node-head"><span class="node-title">生成</span><button class="node-x" title="删除">×</button></div>
+    <div class="node-body">
+      <label>模型 <select class="g-model"></select></label>
+      <label>尺寸 <select class="g-size">
+        <option value="1024x1024">1024×1024</option>
+        <option value="832x1216">832×1216 竖</option>
+        <option value="1216x832">1216×832 横</option>
+        <option value="768x768">768×768</option>
+      </select></label>
+      <div class="row2">
+        <label>步数 <input class="g-steps" type="number" value="28" min="1" max="100"></label>
+        <label>CFG <input class="g-cfg" type="number" value="6" step="0.5" min="0" max="30"></label>
+      </div>
+      <label>种子 <input class="g-seed" type="number" value="-1"></label>
+      <label>正向 <textarea class="g-prompt" placeholder="默认用连线的提示词；没连线用这里"></textarea></label>
+      <label>负向 <textarea class="g-negative" placeholder="lowres, bad quality">lowres, bad anatomy, bad hands, watermark</textarea></label>
+      <button class="gen-btn">生成</button>
+      <div class="gen-status"></div>
+      <img class="gen-result" alt="">
+    </div>
+    <div class="port in" data-port="text" title="提示词输入"></div>
+  </div>
+</template>
+
+<template id="tpl-image">
+  <div class="node image">
+    <div class="node-head"><span class="node-title">图片</span><button class="node-x" title="删除">×</button></div>
+    <div class="node-body">
+      <div class="image-empty">把图片拖进来，或粘贴图片 URL</div>
+      <input class="img-url" placeholder="图片 URL">
+      <img class="img-view" alt="">
+    </div>
+  </div>
+</template>
+
+<script src="/assets/canvas.js"></script>
+</body>
+</html>

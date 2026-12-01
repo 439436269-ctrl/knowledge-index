@@ -198,6 +198,19 @@ python -m unittest discover -s tests -v
   `hub.machine.json`、`devices.json`、`known.json` 与该目录的 `README.md`（含恢复路径）。
 - 原则：公开仓库 = 代码；本机 + 极空间 = 数据。含本机路径/设备信息的文件不要推到公开仓库。
 
+## AI 画布（2026-12-01）
+
+索引页顶部的「画布」tab（`/canvas.html`）是一个节点式无限画布，用于 AI 生图/生视频：
+
+- 节点：提示词 → 生成（调本机 ComfyUI）；图片节点可承接结果
+- 交互：拖节点、滚轮缩放、拖空白平移、输出端口拖到输入端口连线、localStorage 保存
+- 生成工作流：SDXL（`CheckpointLoaderSimple → CLIPTextEncode ×2 → EmptyLatentImage → KSampler → VAEDecode → SaveImage`），模型/尺寸/步数/CFG/种子可调
+- 后端代理（绕开 ComfyUI 的 Origin 403）：
+  `GET /api/comfy/models`、`POST /api/comfy/prompt`、`GET /api/comfy/history/<id>`、`GET /api/comfy/view?...`
+- 目标 ComfyUI 地址：环境变量 `COMFY_BASE`，默认 `http://127.0.0.1:8188`
+- 选型说明：对比了 tldraw（React + 水印）、React Flow（React + 构建）、LiteGraph（Canvas2D）、ComfyArt（完整产品，适合 iframe 嵌入）；
+  本页要求能塞进现有零构建静态前端、又要接本地 ComfyUI，所以用 vanilla JS 自研轻量画布，后续可换 React Flow 或 iframe 嵌 ComfyArt。
+
 ## 已知限制
 
 - 关键词子串匹配，中文无分词/拼音，长文档摘要不参与语义召回。
