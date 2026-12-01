@@ -20,6 +20,19 @@ import VideoNode from "./nodes/VideoNode";
 
 const nodeTypes = { prompt: PromptNode, gen: GenNode, image: ImageNode, video: VideoNode };
 
+const IMAGE_SIZES: [string, string][] = [
+  ["1024x1024", "1:1 · 1K"],
+  ["832x1216", "3:4 竖"],
+  ["1216x832", "4:3 横"],
+  ["768x768", "1:1 · 768"],
+];
+const VIDEO_SIZES: [string, string][] = [
+  ["480x864", "9:16 竖"],
+  ["864x480", "16:9 横"],
+  ["736x416", "16:9 小"],
+  ["608x352", "16:9 最小"],
+];
+
 const makeInitialNodes = (): Node[] => [
   { id: "p1", type: "prompt", position: { x: 120, y: 170 }, data: { text: "1girl, solo, illustration, best quality, detailed eyes, cherry blossoms" } },
   { id: "g1", type: "gen", position: { x: 520, y: 120 }, data: { width: 1024, height: 1024, steps: 28, cfg: 6, seed: -1 } },
@@ -43,13 +56,21 @@ export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [toast, setToast] = useState("");
 
+  const [barPrompt, setBarPrompt] = useState("");
+  const [barMode, setBarMode] = useState<"image" | "video">("image");
+  const [barSize, setBarSize] = useState("1024x1024");
+  const [barModel, setBarModel] = useState("");
+
   const showToast = useCallback((text: string) => {
     setToast(text);
     window.setTimeout(() => setToast(""), 1800);
   }, []);
 
   useEffect(() => {
-    fetchModels("8188").then(setModels);
+    fetchModels("8188").then((list) => {
+      setModels(list);
+      setBarModel((current) => current || list[0] || "");
+    });
   }, []);
 
   useEffect(() => {
@@ -80,24 +101,19 @@ export default function App() {
     return ((source?.data?.text as string) || "").trim();
   }, [edges, nodes]);
 
-  const onGenerateImage = useCallback(async (id: string) => {
-    const node = nodes.find((item) => item.id === id);
-    if (!node) return;
-    const prompt = promptFor(id);
-    if (!prompt) { updateNode(id, { status: "提示词为空（从提示词节点连线）" }); return; }
-    const model = (node.data.model as string) || models[0];
+  const runImage = useCallback(async (id: string, opts: {
+    prompt: string; model?: string; width: number; height: number; steps?: number; cfg?: number; seed?: number;
+  }) => {
+    const model = opts.model || models[0];
     if (!model) { updateNode(id, { status: "没有可用模型" }); return; }
-    const seedValue = (node.data.seed as number) ?? -1;
+    const seedValue = opts.seed ?? -1;
     const seed = seedValue >= 0 ? seedValue : Math.floor(Math.random() * 1e15);
     updateNode(id, { running: true, status: "提交中…" });
     try {
       const promptId = await submitPrompt(buildImageWorkflow({
-        model, prompt,
-        width: (node.data.width as number) || 1024,
-        height: (node.data.height as number) || 1024,
-        steps: (node.data.steps as number) || 28,
-        cfg: (node.data.cfg as number) ?? 6,
-        seed,
+        model, prompt: opts.prompt,
+        width: opts.width, height: opts.height,
+        steps: opts.steps ?? 28, cfg: opts.cfg ?? 6, seed,
       }));
       updateNode(id, { status: "排队中…" });
       for (let i = 0; i < 300; i += 1) {
@@ -113,24 +129,19 @@ export default function App() {
     } catch (error) {
       updateNode(id, { status: "失败：" + (error as Error).message, running: false });
     }
-  }, [nodes, models, promptFor, updateNode]);
+  }, [models, updateNode]);
 
-  const onGenerateVideo = useCallback(async (id: string) => {
-    const node = nodes.find((item) => item.id === id);
-    if (!node) return;
-    const prompt = promptFor(id);
-    if (!prompt) { updateNode(id, { status: "提示词为空（从提示词节点连线）" }); return; }
-    const seedValue = (node.data.seed as number) ?? -1;
+  const runVideo = useCallback(async (id: string, opts: {
+    prompt: string; width: number; height: number; length?: number; steps?: number; seed?: number;
+  }) => {
+    const seedValue = opts.seed ?? -1;
     const seed = seedValue >= 0 ? seedValue : Math.floor(Math.random() * 1e15);
     updateNode(id, { running: true, status: "提交中…（8190）" });
     try {
       const promptId = await submitPrompt(buildVideoWorkflow({
-        prompt,
-        width: (node.data.width as number) || 480,
-        height: (node.data.height as number) || 864,
-        length: (node.data.length as number) || 73,
-        steps: (node.data.steps as number) || 4,
-        seed,
+        prompt: opts.prompt,
+        width: opts.width, height: opts.height,
+        length: opts.length ?? 73, steps: opts.steps ?? 4, seed,
       }), "8190");
       updateNode(id, { status: "排队中…" });
       for (let i = 0; i < 900; i += 1) {
@@ -147,7 +158,37 @@ export default function App() {
     } catch (error) {
       updateNode(id, { status: "失败：" + (error as Error).message, running: false });
     }
-  }, [nodes, promptFor, updateNode]);
+  }, [updateNode]);
+
+  const onGenerateImage = useCallback((id: string) => {
+    const node = nodes.find((item) => item.id === id);
+    if (!node) return;
+    const prompt = promptFor(id);
+    if (!prompt) { updateNode(id, { status: "提示词为空（从提示词节点连线）" }); return; }
+    runImage(id, {
+      prompt, model: node.data.model as string,
+      width: (node.data.width as number) || 1024,
+      height: (node.data.height as number) || 1024,
+      steps: (node.data.steps as number) || 28,
+      cfg: (node.data.cfg as number) ?? 6,
+      seed: node.data.seed as number,
+    });
+  }, [nodes, promptFor, runImage, updateNode]);
+
+  const onGenerateVideo = useCallback((id: string) => {
+    const node = nodes.find((item) => item.id === id);
+    if (!node) return;
+    const prompt = promptFor(id);
+    if (!prompt) { updateNode(id, { status: "提示词为空（从提示词节点连线）" }); return; }
+    runVideo(id, {
+      prompt,
+      width: (node.data.width as number) || 480,
+      height: (node.data.height as number) || 864,
+      length: (node.data.length as number) || 73,
+      steps: (node.data.steps as number) || 4,
+      seed: node.data.seed as number,
+    });
+  }, [nodes, promptFor, runVideo, updateNode]);
 
   const displayNodes = useMemo(() => nodes.map((node) => {
     if (node.type === "prompt") return { ...node, data: { ...node.data, onChange: onChangeText } };
@@ -161,15 +202,36 @@ export default function App() {
     setEdges((current) => addEdge({ ...connection, id: "e-" + connection.source + "-" + connection.target }, current));
   }, [setEdges]);
 
-  const addNode = useCallback((type: "prompt" | "gen" | "image" | "video") => {
+  const addNode = useCallback((type: "prompt" | "gen" | "image" | "video", extra: Record<string, unknown> = {}) => {
     const id = type + "-" + Date.now().toString(36);
     const data = type === "prompt" ? { text: "" }
       : type === "gen" ? { width: 1024, height: 1024, steps: 28, cfg: 6, seed: -1 }
       : type === "video" ? { width: 480, height: 864, length: 73, steps: 4, seed: -1 }
       : { src: "" };
-    setNodes((current) => [...current, { id, type, position: { x: 160 + current.length * 40, y: 120 + current.length * 30 }, data }]);
-    showToast("已加节点");
-  }, [setNodes, showToast]);
+    setNodes((current) => [...current, {
+      id, type,
+      position: { x: 900 + (current.length % 4) * 50, y: 90 + (current.length % 4) * 50 },
+      data: { ...data, ...extra },
+    }]);
+    return id;
+  }, [setNodes]);
+
+  const refCount = useMemo(() => nodes.filter((node) => node.type === "image").length, [nodes]);
+
+  const submitFromBar = useCallback(async () => {
+    const prompt = barPrompt.trim();
+    if (!prompt) { showToast("先写提示词"); return; }
+    const [width, height] = barSize.split("x").map(Number);
+    if (barMode === "image") {
+      const model = barModel || models[0];
+      const id = addNode("gen", { width, height, model });
+      await runImage(id, { prompt, model, width, height, steps: 28, cfg: 6, seed: -1 });
+    } else {
+      const id = addNode("video", { width, height, length: 73, steps: 4 });
+      await runVideo(id, { prompt, width, height, length: 73, steps: 4, seed: -1 });
+    }
+    setBarPrompt("");
+  }, [barPrompt, barSize, barMode, barModel, models, addNode, runImage, runVideo, showToast]);
 
   const switchProject = useCallback((id: string) => {
     const project = projects.find((item) => item.id === id);
@@ -216,6 +278,8 @@ export default function App() {
     showToast("画布已清空");
   }, [setNodes, setEdges, showToast]);
 
+  const sizes = barMode === "image" ? IMAGE_SIZES : VIDEO_SIZES;
+
   return (
     <div className="app">
       <header className="topbar">
@@ -244,7 +308,7 @@ export default function App() {
               </div>
             ) : null}
           </span>
-          <button className="chip ghost" onClick={() => addNode("video")}>＋ 视频节点</button>
+          <button className="chip ghost" onClick={newProject}>新版画布</button>
         </div>
         <div className="top-right">
           <span className="chip energy">⚡ 200</span>
@@ -254,8 +318,7 @@ export default function App() {
       </header>
 
       <aside className="rail">
-        <button className="rail-btn primary" title="加生成节点" onClick={() => addNode("gen")}>＋</button>
-        <button className="rail-btn" title="加视频节点" onClick={() => addNode("video")}>▶</button>
+        <button className="rail-btn primary" title="生成" onClick={() => setBarPrompt("")}>＋</button>
         <button className="rail-btn" title="加提示词节点" onClick={() => addNode("prompt")}>T</button>
         <button className="rail-btn" title="加图片节点" onClick={() => addNode("image")}>▣</button>
         <button className="rail-btn" title="清空" onClick={clearBoard}>⌫</button>
@@ -277,8 +340,43 @@ export default function App() {
           maxZoom={2.5}
         >
           <Background variant={BackgroundVariant.Dots} gap={24} size={1.2} color="rgba(255,255,255,.14)" />
-          <Controls position="bottom-center" showInteractive={false} />
+          <Controls position="top-right" showInteractive={false} />
         </ReactFlow>
+      </div>
+
+      <div className="prompt-bar">
+        <div className="pb-top">
+          <span className="pb-chip">✦</span>
+          <span className="pb-refs">参考图 {refCount} 张</span>
+        </div>
+        <textarea
+          className="pb-input"
+          value={barPrompt}
+          onChange={(event) => setBarPrompt(event.target.value)}
+          placeholder="描述任何你想要生成的内容，按 @ 引用素材，/ 呼出指令"
+        />
+        <div className="pb-bottom">
+          <select className="pb-select" value={barMode} onChange={(event) => {
+            const mode = event.target.value as "image" | "video";
+            setBarMode(mode);
+            setBarSize(mode === "image" ? "1024x1024" : "480x864");
+          }}>
+            <option value="image">图片</option>
+            <option value="video">视频</option>
+          </select>
+          <select className="pb-select" value={barSize} onChange={(event) => setBarSize(event.target.value)}>
+            {sizes.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select>
+          {barMode === "image" ? (
+            <select className="pb-select" value={barModel} onChange={(event) => setBarModel(event.target.value)}>
+              {models.map((name) => <option key={name} value={name}>{name.replace(/\.safetensors$/, "")}</option>)}
+            </select>
+          ) : (
+            <span className="pb-select fixed">Seedance H3</span>
+          )}
+          <span className="pb-credit">⚡ 5</span>
+          <button className="pb-send" onClick={submitFromBar} title="生成">↑</button>
+        </div>
       </div>
 
       {toast ? <div className="toast">{toast}</div> : null}

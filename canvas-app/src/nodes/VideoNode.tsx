@@ -2,19 +2,19 @@ import { useState } from "react";
 import { Handle, Position, type NodeProps } from "@xyflow/react";
 
 const FRAMES = [
-  [73, "73 帧 · 3.0s"],
-  [39, "39 帧 · 1.6s"],
-  [22, "22 帧 · 0.9s"],
-  [107, "107 帧 · 4.5s"],
-  [124, "124 帧 · 5.2s"],
-  [158, "158 帧 · 6.6s"],
+  [73, "3.0s"],
+  [39, "1.6s"],
+  [22, "0.9s"],
+  [107, "4.5s"],
+  [124, "5.2s"],
+  [158, "6.6s"],
 ];
 
 const SIZES = [
-  ["480x864", "480×864 竖"],
-  ["864x480", "864×480 横"],
-  ["736x416", "736×416 横"],
-  ["608x352", "608×352 小横"],
+  ["480x864", "9:16 竖"],
+  ["864x480", "16:9 横"],
+  ["736x416", "16:9 小"],
+  ["608x352", "16:9 最小"],
 ];
 
 export default function VideoNode({ id, data, selected }: NodeProps) {
@@ -31,8 +31,25 @@ export default function VideoNode({ id, data, selected }: NodeProps) {
 
   return (
     <div className={"node video" + (selected ? " selected" : "")}>
-      <div className="node-head"><span>生成视频 · H3</span></div>
-      <div className="node-body">
+      <div className="node-label">🎬 生成视频 · H3</div>
+      <div className="node-canvas">
+        {video ? (
+          <video className="node-image" src={video} controls loop muted playsInline />
+        ) : (
+          <div className="node-placeholder">
+            <span className="ph-icon">🎬</span>
+            <em>{running ? "生成中…" : "视频生成"}</em>
+          </div>
+        )}
+      </div>
+      <div className="node-foot">
+        <span className="node-status">{status}</span>
+        <button className="node-run nodrag" disabled={running} onClick={() => onGenerate?.(id)}>
+          {running ? "…" : "▶"}
+        </button>
+      </div>
+      <details className="node-params nodrag">
+        <summary>参数</summary>
         <label className="field">尺寸
           <select className="nodrag" value={size} onChange={(event) => {
             const [w, h] = event.target.value.split("x").map(Number);
@@ -43,7 +60,7 @@ export default function VideoNode({ id, data, selected }: NodeProps) {
           </select>
         </label>
         <div className="row">
-          <label className="field">帧数
+          <label className="field">时长
             <select className="nodrag" value={length} onChange={(event) => {
               setLength(event.target.value);
               onField?.(id, "length", Number(event.target.value));
@@ -51,25 +68,16 @@ export default function VideoNode({ id, data, selected }: NodeProps) {
               {FRAMES.map(([value, label]) => <option key={String(value)} value={String(value)}>{label}</option>)}
             </select>
           </label>
-          <label className="field">步数
-            <input className="nodrag" type="number" value={steps} onChange={(event) => {
-              setSteps(event.target.value);
-              onField?.(id, "steps", Number(event.target.value) || 4);
-            }} />
-          </label>
+          <label className="field">步数<input className="nodrag" type="number" value={steps} onChange={(event) => {
+            setSteps(event.target.value);
+            onField?.(id, "steps", Number(event.target.value) || 4);
+          }} /></label>
         </div>
-        <label className="field">种子
-          <input className="nodrag" type="number" value={seed} onChange={(event) => {
-            setSeed(event.target.value);
-            onField?.(id, "seed", Number(event.target.value));
-          }} />
-        </label>
-        <button className="gen-btn nodrag" disabled={running} onClick={() => onGenerate?.(id)}>
-          {running ? "生成中…" : "生成视频"}
-        </button>
-        <div className="gen-status">{status}</div>
-        {video ? <video className="gen-image" src={video} controls loop muted playsInline /> : null}
-      </div>
+        <label className="field">种子<input className="nodrag" type="number" value={seed} onChange={(event) => {
+          setSeed(event.target.value);
+          onField?.(id, "seed", Number(event.target.value));
+        }} /></label>
+      </details>
       <Handle type="target" position={Position.Left} id="text" />
     </div>
   );
