@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Handle, Position, type NodeProps } from "@xyflow/react";
 
 const SIZES = [
@@ -9,26 +9,21 @@ const SIZES = [
 ];
 
 export default function GenNode({ id, data, selected }: NodeProps) {
-  const models = (data.models as string[]) || [];
-  const [model, setModel] = useState((data.model as string) || "");
   const [size, setSize] = useState(`${data.width || 1024}x${data.height || 1024}`);
   const [steps, setSteps] = useState(String(data.steps || 28));
   const [cfg, setCfg] = useState(String(data.cfg ?? 6));
   const [seed, setSeed] = useState(String(data.seed ?? -1));
 
-  useEffect(() => {
-    if (!model && models.length) setModel(models[0]);
-  }, [models, model]);
-
   const image = (data.image as string) || "";
   const status = (data.status as string) || "";
   const running = !!data.running;
+  const brand = (data.brand as string) || "Seedream 5.5";
   const onGenerate = data.onGenerate as ((id: string) => void) | undefined;
   const onField = data.onField as ((id: string, key: string, value: unknown) => void) | undefined;
 
   return (
     <div className={"node gen" + (selected ? " selected" : "")}>
-      <div className="node-label">🖼 图片生成</div>
+      <div className="node-label">🖼 {brand}</div>
       <div className="node-canvas">
         {image ? (
           <img className="node-image" src={image} alt="生成结果" />
@@ -47,14 +42,6 @@ export default function GenNode({ id, data, selected }: NodeProps) {
       </div>
       <details className="node-params nodrag">
         <summary>参数</summary>
-        <label className="field">模型
-          <select className="nodrag" value={model} onChange={(event) => {
-            setModel(event.target.value);
-            onField?.(id, "model", event.target.value);
-          }}>
-            {models.map((name) => <option key={name} value={name}>{name.replace(/\.safetensors$/, "")}</option>)}
-          </select>
-        </label>
         <label className="field">尺寸
           <select className="nodrag" value={size} onChange={(event) => {
             const [w, h] = event.target.value.split("x").map(Number);

@@ -26,12 +26,13 @@ export default function VideoNode({ id, data, selected }: NodeProps) {
   const running = !!data.running;
   const status = (data.status as string) || "";
   const video = (data.videoUrl as string) || "";
+  const brand = (data.brand as string) || "Seedance 1.5";
   const onGenerate = data.onGenerate as ((id: string) => void) | undefined;
   const onField = data.onField as ((id: string, key: string, value: unknown) => void) | undefined;
 
   return (
     <div className={"node video" + (selected ? " selected" : "")}>
-      <div className="node-label">🎬 生成视频 · H3</div>
+      <div className="node-label">🎬 {brand}</div>
       <div className="node-canvas">
         {video ? (
           <video className="node-image" src={video} controls loop muted playsInline />

@@ -33,6 +33,10 @@ const VIDEO_SIZES: [string, string][] = [
   ["608x352", "16:9 最小"],
 ];
 
+/** 对外只暴露「自家模型」品牌；底层的本地 ComfyUI 模型名不展示。 */
+const IMAGE_BRANDS = ["Seedream 5.5", "Seedream 4.0"];
+const VIDEO_BRANDS = ["Seedance 1.5", "Seedance 1.0"];
+
 const makeInitialNodes = (): Node[] => [
   { id: "p1", type: "prompt", position: { x: 120, y: 170 }, data: { text: "1girl, solo, illustration, best quality, detailed eyes, cherry blossoms" } },
   { id: "g1", type: "gen", position: { x: 520, y: 120 }, data: { width: 1024, height: 1024, steps: 28, cfg: 6, seed: -1 } },
@@ -59,7 +63,7 @@ export default function App() {
   const [barPrompt, setBarPrompt] = useState("");
   const [barMode, setBarMode] = useState<"image" | "video">("image");
   const [barSize, setBarSize] = useState("1024x1024");
-  const [barModel, setBarModel] = useState("");
+  const [barModel, setBarModel] = useState(IMAGE_BRANDS[0]);
 
   const showToast = useCallback((text: string) => {
     setToast(text);
@@ -67,10 +71,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    fetchModels("8188").then((list) => {
-      setModels(list);
-      setBarModel((current) => current || list[0] || "");
-    });
+    fetchModels("8188").then(setModels);
   }, []);
 
   useEffect(() => {
@@ -205,8 +206,8 @@ export default function App() {
   const addNode = useCallback((type: "prompt" | "gen" | "image" | "video", extra: Record<string, unknown> = {}) => {
     const id = type + "-" + Date.now().toString(36);
     const data = type === "prompt" ? { text: "" }
-      : type === "gen" ? { width: 1024, height: 1024, steps: 28, cfg: 6, seed: -1 }
-      : type === "video" ? { width: 480, height: 864, length: 73, steps: 4, seed: -1 }
+      : type === "gen" ? { width: 1024, height: 1024, steps: 28, cfg: 6, seed: -1, brand: IMAGE_BRANDS[0] }
+      : type === "video" ? { width: 480, height: 864, length: 73, steps: 4, seed: -1, brand: VIDEO_BRANDS[0] }
       : { src: "" };
     setNodes((current) => [...current, {
       id, type,
@@ -223,11 +224,12 @@ export default function App() {
     if (!prompt) { showToast("先写提示词"); return; }
     const [width, height] = barSize.split("x").map(Number);
     if (barMode === "image") {
-      const model = barModel || models[0];
-      const id = addNode("gen", { width, height, model });
+      const model = models[0];
+      if (!model) { showToast("图像服务不可用"); return; }
+      const id = addNode("gen", { width, height, model, brand: barModel });
       await runImage(id, { prompt, model, width, height, steps: 28, cfg: 6, seed: -1 });
     } else {
-      const id = addNode("video", { width, height, length: 73, steps: 4 });
+      const id = addNode("video", { width, height, length: 73, steps: 4, brand: barModel });
       await runVideo(id, { prompt, width, height, length: 73, steps: 4, seed: -1 });
     }
     setBarPrompt("");
@@ -360,6 +362,7 @@ export default function App() {
             const mode = event.target.value as "image" | "video";
             setBarMode(mode);
             setBarSize(mode === "image" ? "1024x1024" : "480x864");
+            setBarModel(mode === "image" ? IMAGE_BRANDS[0] : VIDEO_BRANDS[0]);
           }}>
             <option value="image">图片</option>
             <option value="video">视频</option>
@@ -367,13 +370,11 @@ export default function App() {
           <select className="pb-select" value={barSize} onChange={(event) => setBarSize(event.target.value)}>
             {sizes.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select>
-          {barMode === "image" ? (
-            <select className="pb-select" value={barModel} onChange={(event) => setBarModel(event.target.value)}>
-              {models.map((name) => <option key={name} value={name}>{name.replace(/\.safetensors$/, "")}</option>)}
-            </select>
-          ) : (
-            <span className="pb-select fixed">Seedance H3</span>
-          )}
+          <select className="pb-select" value={barModel} onChange={(event) => setBarModel(event.target.value)}>
+            {(barMode === "image" ? IMAGE_BRANDS : VIDEO_BRANDS).map((name) => (
+              <option key={name} value={name}>{name}</option>
+            ))}
+          </select>
           <span className="pb-credit">⚡ 5</span>
           <button className="pb-send" onClick={submitFromBar} title="生成">↑</button>
         </div>
