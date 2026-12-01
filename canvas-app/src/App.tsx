@@ -193,13 +193,33 @@ export default function App() {
     });
   }, [nodes, promptFor, runVideo, updateNode]);
 
+  const spawnFromNode = useCallback((type: "gen" | "video", sourceId: string, refImage: string) => {
+    const source = nodes.find((item) => item.id === sourceId);
+    const id = type + "-" + Date.now().toString(36);
+    const data = type === "gen"
+      ? { width: 1024, height: 1024, steps: 28, cfg: 6, seed: -1, brand: IMAGE_BRANDS[0], prompt: "", refImage }
+      : { width: 480, height: 864, length: 73, steps: 4, seed: -1, brand: VIDEO_BRANDS[0], prompt: "", refImage };
+    setNodes((current) => [...current, {
+      id, type,
+      position: { x: (source?.position.x || 0) + 320, y: (source?.position.y || 0) + 20 },
+      data,
+    }]);
+    setEdges((current) => [...current, {
+      id: "e-" + sourceId + "-" + id,
+      source: sourceId,
+      target: id,
+      sourceHandle: "image",
+    }]);
+    showToast(type === "gen" ? "已从图片创建图片节点" : "已从图片创建视频节点");
+  }, [nodes, setNodes, setEdges, showToast]);
+
   const displayNodes = useMemo(() => nodes.map((node) => {
     if (node.type === "prompt") return { ...node, data: { ...node.data, onChange: onChangeText } };
     if (node.type === "gen") return { ...node, data: { ...node.data, brands: IMAGE_BRANDS, models, onGenerate: onGenerateImage, onField } };
     if (node.type === "video") return { ...node, data: { ...node.data, brands: VIDEO_BRANDS, onGenerate: onGenerateVideo, onField } };
-    if (node.type === "image") return { ...node, data: { ...node.data, onField } };
+    if (node.type === "image") return { ...node, data: { ...node.data, onField, onSpawn: spawnFromNode } };
     return node;
-  }), [nodes, onGenerateImage, onGenerateVideo, onField, onChangeText]);
+  }), [nodes, onGenerateImage, onGenerateVideo, onField, onChangeText, spawnFromNode]);
 
   const onConnect = useCallback((connection: Connection) => {
     setEdges((current) => addEdge({ ...connection, id: "e-" + connection.source + "-" + connection.target }, current));

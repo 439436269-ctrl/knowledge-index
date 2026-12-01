@@ -29,6 +29,7 @@ export default function VideoNode({ id, data, selected }: NodeProps) {
   const running = !!data.running;
   const status = (data.status as string) || "";
   const video = (data.videoUrl as string) || "";
+  const refImage = (data.refImage as string) || "";
   const history = (data.history as string[]) || [];
   const onGenerate = data.onGenerate as ((id: string) => void) | undefined;
   const onField = data.onField as ((id: string, key: string, value: unknown) => void) | undefined;
@@ -36,6 +37,9 @@ export default function VideoNode({ id, data, selected }: NodeProps) {
   return (
     <div className={"node video" + (selected ? " selected" : "")}>
       <div className="node-label">🎬 {brand}</div>
+      {refImage ? (
+        <div className="node-ref"><img src={refImage} alt="参考图" /><span>参考图</span></div>
+      ) : null}
       <div className="node-canvas">
         {video ? (
           <video className="node-image" src={video} controls loop muted playsInline />

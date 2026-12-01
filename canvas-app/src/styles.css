@@ -170,6 +170,28 @@ body {
 }
 .chat-history-item:hover { color: var(--text); background: rgba(255, 255, 255, .08); }
 
+/* 图片节点右侧的 +（生成新节点） */
+.spawn { position: absolute; right: -16px; top: 50%; transform: translateY(-50%); z-index: 6; }
+.spawn-btn {
+  width: 28px; height: 28px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .28);
+  background: rgba(15, 18, 23, .94); color: #e9ebef; font-size: 14px; cursor: pointer;
+  display: grid; place-items: center; box-shadow: 0 4px 14px rgba(0, 0, 0, .45);
+}
+.spawn-btn:hover { background: #f2f4f8; color: #101216; }
+.spawn-menu {
+  position: absolute; left: 36px; top: 50%; transform: translateY(-50%);
+  display: flex; flex-direction: column; gap: 2px; padding: 6px;
+  background: var(--panel-solid); border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, .6); white-space: nowrap;
+}
+.spawn-item {
+  border: 0; background: transparent; color: var(--text); text-align: left;
+  padding: 7px 10px; border-radius: 8px; font: inherit; font-size: 12px; cursor: pointer;
+}
+.spawn-item:hover { background: rgba(255, 255, 255, .08); }
+.node-ref { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; color: var(--muted); font-size: 10px; }
+.node-ref img { width: 34px; height: 34px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); }
+
 /* 提示词节点 */
 .node.prompt .node-canvas { padding: 10px; min-height: auto; display: block; }
 .node.prompt textarea {

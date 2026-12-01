@@ -1,11 +1,26 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Handle, Position, type NodeProps } from "@xyflow/react";
 import { viewUrl } from "../api";
 
 export default function ImageNode({ id, data, selected }: NodeProps) {
   const [src, setSrc] = useState((data.src as string) || "");
   const [url, setUrl] = useState((data.src as string)?.startsWith("data:") ? "" : ((data.src as string) || ""));
+  const [menuOpen, setMenuOpen] = useState(false);
   const onField = data.onField as ((id: string, key: string, value: unknown) => void) | undefined;
+  const onSpawn = data.onSpawn as ((type: "gen" | "video", sourceId: string, src: string) => void) | undefined;
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onUp = (event: PointerEvent) => {
+      const hit = document.elementFromPoint(event.clientX, event.clientY);
+      const target = hit?.closest("[data-spawn]");
+      const type = target?.getAttribute("data-spawn");
+      if (type === "gen" || type === "video") onSpawn?.(type, id, src);
+      if (!hit?.closest(".spawn-btn")) setMenuOpen(false);
+    };
+    window.addEventListener("pointerup", onUp);
+    return () => window.removeEventListener("pointerup", onUp);
+  }, [menuOpen, onSpawn, id, src]);
 
   const update = (value: string) => {
     setSrc(value);
@@ -92,6 +107,22 @@ export default function ImageNode({ id, data, selected }: NodeProps) {
           </label>
         </div>
       ) : null}
+
+      <div className="spawn">
+        <button
+          className="spawn-btn nodrag"
+          title="从这里生成图片 / 视频"
+          onPointerDown={(event) => { event.stopPropagation(); setMenuOpen(true); }}
+          onPointerUp={(event) => event.stopPropagation()}
+        >＋</button>
+        {menuOpen ? (
+          <div className="spawn-menu">
+            <button className="spawn-item" data-spawn="gen">🖼 图片生成</button>
+            <button className="spawn-item" data-spawn="video">🎬 视频生成</button>
+          </div>
+        ) : null}
+      </div>
+
       <Handle type="source" position={Position.Right} id="image" />
     </div>
   );

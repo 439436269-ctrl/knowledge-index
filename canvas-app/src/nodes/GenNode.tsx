@@ -19,6 +19,7 @@ export default function GenNode({ id, data, selected }: NodeProps) {
   const [seed, setSeed] = useState(String(data.seed ?? -1));
 
   const image = (data.image as string) || "";
+  const refImage = (data.refImage as string) || "";
   const status = (data.status as string) || "";
   const running = !!data.running;
   const history = (data.history as string[]) || [];
@@ -28,6 +29,9 @@ export default function GenNode({ id, data, selected }: NodeProps) {
   return (
     <div className={"node gen" + (selected ? " selected" : "")}>
       <div className="node-label">🖼 {brand}</div>
+      {refImage ? (
+        <div className="node-ref"><img src={refImage} alt="参考图" /><span>参考图</span></div>
+      ) : null}
       <div className="node-canvas">
         {image ? (
           <img className="node-image" src={image} alt="生成结果" />
