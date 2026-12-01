@@ -41,7 +41,6 @@ body {
 }
 .chip:hover { border-color: rgba(255, 255, 255, .22); }
 .chip.ghost { background: rgba(255, 255, 255, .05); }
-.chip.energy { color: #c9d2ff; border-color: rgba(107, 140, 255, .35); background: var(--accent-soft); }
 .caret { color: var(--muted); font-size: 10px; }
 
 /* 左侧竖条 */
@@ -213,10 +212,6 @@ body {
   border-radius: 9px; padding: 4px 9px; font: inherit; font-size: 11px; cursor: pointer;
 }
 .pb-select.fixed { cursor: default; color: var(--muted); }
-.pb-credit {
-  margin-left: auto; color: #c9d2ff; border: 1px solid rgba(107, 140, 255, .35);
-  background: var(--accent-soft); border-radius: 9px; padding: 4px 9px; font-size: 11px;
-}
 .pb-send {
   width: 34px; height: 34px; border-radius: 999px; border: 0;
   background: #f2f4f8; color: #101216; font-size: 16px; cursor: pointer;

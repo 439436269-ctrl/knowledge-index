@@ -329,7 +329,6 @@ export default function App() {
           <button className="chip ghost" onClick={newProject}>新版画布</button>
         </div>
         <div className="top-right">
-          <span className="chip energy">⚡ 200</span>
           <button className="chip ghost">社区</button>
           <button className="chip ghost">分享</button>
         </div>
@@ -394,7 +393,6 @@ export default function App() {
                   { value: "local:h3", label: "本地 · H3（8190）" },
                 ].map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
           </select>
-          <span className="pb-credit">⚡ 5</span>
           <button className="pb-send" onClick={submitFromBar} title="生成">↑</button>
         </div>
       </div>
