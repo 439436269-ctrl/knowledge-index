@@ -123,3 +123,27 @@ body {
   color: var(--text); font-size: 12px; border-radius: 999px; padding: 6px 14px;
   pointer-events: none;
 }
+
+/* 项目菜单 */
+.proj-wrap { position: relative; }
+.proj-menu {
+  position: absolute; top: 36px; left: 0; z-index: 50; min-width: 190px;
+  display: flex; flex-direction: column; padding: 6px;
+  background: var(--panel-solid); border: 1px solid var(--line);
+  border-radius: 12px; box-shadow: 0 20px 50px rgba(0, 0, 0, .6);
+}
+.proj-item {
+  text-align: left; border: 0; background: transparent; color: var(--text);
+  padding: 7px 10px; border-radius: 8px; font: inherit; font-size: 12px; cursor: pointer;
+}
+.proj-item:hover { background: rgba(255, 255, 255, .07); }
+.proj-item.active { background: var(--accent-soft); color: #c9d2ff; }
+.proj-item.danger { color: #ff8a8f; }
+.proj-sep { height: 1px; background: var(--line); margin: 5px 4px; }
+
+/* 图片节点 */
+.image-empty {
+  border: 1px dashed var(--line); border-radius: 10px;
+  padding: 16px 10px; text-align: center; color: var(--muted); font-size: 11px;
+}
+.node.video .gen-image { max-height: 260px; object-fit: contain; background: #000; border-radius: 10px; }

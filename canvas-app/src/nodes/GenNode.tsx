@@ -23,6 +23,7 @@ export default function GenNode({ id, data, selected }: NodeProps) {
   const status = (data.status as string) || "";
   const image = (data.image as string) || "";
   const onGenerate = data.onGenerate as ((id: string) => void) | undefined;
+  const onField = data.onField as ((id: string, key: string, value: unknown) => void) | undefined;
 
   return (
     <div className={"node gen" + (selected ? " selected" : "")}>
@@ -31,7 +32,7 @@ export default function GenNode({ id, data, selected }: NodeProps) {
         <label className="field">模型
           <select className="nodrag" value={model} onChange={(event) => {
             setModel(event.target.value);
-            data.onField?.(id, "model", event.target.value);
+            onField?.(id, "model", event.target.value);
           }}>
             {models.map((name) => <option key={name} value={name}>{name.replace(/\.safetensors$/, "")}</option>)}
           </select>
@@ -40,7 +41,7 @@ export default function GenNode({ id, data, selected }: NodeProps) {
           <select className="nodrag" value={size} onChange={(event) => {
             const [w, h] = event.target.value.split("x").map(Number);
             setSize(event.target.value);
-            data.onField?.(id, "size", { width: w, height: h });
+            onField?.(id, "size", { width: w, height: h });
           }}>
             {SIZES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select>
@@ -49,20 +50,20 @@ export default function GenNode({ id, data, selected }: NodeProps) {
           <label className="field">步数
             <input className="nodrag" type="number" value={steps} onChange={(event) => {
               setSteps(event.target.value);
-              data.onField?.(id, "steps", Number(event.target.value) || 28);
+              onField?.(id, "steps", Number(event.target.value) || 28);
             }} />
           </label>
           <label className="field">CFG
             <input className="nodrag" type="number" step="0.5" value={cfg} onChange={(event) => {
               setCfg(event.target.value);
-              data.onField?.(id, "cfg", Number(event.target.value) || 6);
+              onField?.(id, "cfg", Number(event.target.value) || 6);
             }} />
           </label>
         </div>
         <label className="field">种子
           <input className="nodrag" type="number" value={seed} onChange={(event) => {
             setSeed(event.target.value);
-            data.onField?.(id, "seed", Number(event.target.value));
+            onField?.(id, "seed", Number(event.target.value));
           }} />
         </label>
         <button className="gen-btn nodrag" disabled={!!data.running} onClick={() => onGenerate?.(id)}>

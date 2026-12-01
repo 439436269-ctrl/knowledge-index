@@ -48,7 +48,11 @@ DEFAULT_INDEX = os.path.join(ROOT, "index.json")
 DEFAULT_MANUAL = os.path.join(ROOT, "manual.json")
 CST = timezone(timedelta(hours=8))
 MAX_BODY = 1 << 20
-COMFY_BASE = os.environ.get("COMFY_BASE", "http://127.0.0.1:8188")
+COMFY_PORTS = {
+    "8188": "http://127.0.0.1:8188",
+    "8190": "http://127.0.0.1:8190",
+}
+COMFY_BASE = os.environ.get("COMFY_BASE", COMFY_PORTS["8188"])
 _lock = threading.Lock()
 _index_cache = {"mtime": None, "data": None}
 _manual_cache = {"mtime": None, "data": None}
@@ -307,8 +311,9 @@ class Handler(BaseHTTPRequestHandler):
         manual = load_manual(manual_path)
         return index, manual
 
-    def _comfy(self, method, target, payload=None, timeout=90):
-        req = urllib.request.Request(COMFY_BASE + target, data=payload, method=method)
+    def _comfy(self, method, target, payload=None, timeout=90, base=None):
+        url = (base or COMFY_BASE) + target
+        req = urllib.request.Request(url, data=payload, method=method)
         if payload is not None:
             req.add_header("Content-Type", "application/json")
         try:
@@ -317,8 +322,8 @@ class Handler(BaseHTTPRequestHandler):
         except urllib.error.HTTPError as exc:
             return exc.code, exc.read(), "application/json"
 
-    def _comfy_models(self, target="/object_info/CheckpointLoaderSimple"):
-        status, raw, _ = self._comfy("GET", target)
+    def _comfy_models(self, target="/object_info/CheckpointLoaderSimple", base=None):
+        status, raw, _ = self._comfy("GET", target, base=base)
         if status != 200:
             return status, {"error": "comfy unreachable", "status": status}
         try:
@@ -326,7 +331,7 @@ class Handler(BaseHTTPRequestHandler):
             names = data["CheckpointLoaderSimple"]["input"]["required"]["ckpt_name"][0]
         except (ValueError, KeyError, IndexError, TypeError):
             return 200, {"checkpoints": []}
-        return 200, {"ok": True, "base": COMFY_BASE, "checkpoints": list(names)}
+        return 200, {"ok": True, "base": base or COMFY_BASE, "checkpoints": list(names)}
 
     def do_GET(self):
         parsed = urlsplit(self.path)
@@ -378,6 +383,22 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/comfy/models":
                 code, data = self._comfy_models()
                 return self._send(code, data)
+            comfy_match = re.match(r"^/api/comfy/(\d{4})(/.*)$", path)
+            if comfy_match:
+                port, sub = comfy_match.group(1), comfy_match.group(2)
+                base = COMFY_PORTS.get(port)
+                if not base:
+                    return self._send(400, {"error": "未知的 ComfyUI 端口：" + port})
+                if sub == "/models":
+                    code, data = self._comfy_models(base=base)
+                    return self._send(code, data)
+                if sub == "/view":
+                    status, raw, ctype = self._comfy("GET", "/view?" + parsed.query, base=base)
+                    return self._send(status, raw, ctype)
+                if sub.startswith("/history/"):
+                    status, raw, ctype = self._comfy("GET", sub, base=base)
+                    return self._send(status, raw, ctype)
+                return self._send(404, {"error": "not found"})
             if path == "/api/comfy/view":
                 status, raw, ctype = self._comfy("GET", "/view?" + parsed.query)
                 return self._send(status, raw, ctype)
@@ -438,6 +459,13 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, {"hidden": hidden})
             if path == "/api/comfy/prompt":
                 status, raw, _ = self._comfy("POST", "/prompt", json.dumps(body).encode("utf-8"))
+                return self._send(status, raw, "application/json; charset=utf-8")
+            comfy_prompt = re.match(r"^/api/comfy/(\d{4})/prompt$", path)
+            if comfy_prompt:
+                base = COMFY_PORTS.get(comfy_prompt.group(1))
+                if not base:
+                    return self._send(400, {"error": "未知的 ComfyUI 端口：" + comfy_prompt.group(1)})
+                status, raw, _ = self._comfy("POST", "/prompt", json.dumps(body).encode("utf-8"), base=base)
                 return self._send(status, raw, "application/json; charset=utf-8")
             return self._send(404, {"error": "not found"})
         except ValueError as exc:

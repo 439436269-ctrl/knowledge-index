@@ -205,10 +205,15 @@ python -m unittest discover -s tests -v
 - 源码：`canvas-app/`（React 18 + `@xyflow/react` + Vite + TypeScript）
 - 构建产物：`web/canvas-app/`（`npm run build` 输出，已提交，静态托管即可用）
 - 访问：`/canvas-app/index.html`（索引页顶部 tab 直达）
-- 节点：提示词 → 生成（调本机 ComfyUI）；生成结果直接显示在节点里
-- 交互：拖节点、连线、滚轮缩放、底部 Controls、localStorage 自动保存
-- 生成工作流：SDXL（`CheckpointLoaderSimple → CLIPTextEncode ×2 → EmptyLatentImage → KSampler → VAEDecode → SaveImage`），模型/尺寸/步数/CFG/种子可调
-- 后端代理（绕开 ComfyUI 的 Origin 403）：`GET /api/comfy/models`、`POST /api/comfy/prompt`、`GET /api/comfy/history/<id>`、`GET /api/comfy/view?...`；目标地址 `COMFY_BASE` 默认 `http://127.0.0.1:8188`
+- 节点：
+  - **提示词**：文本，输出到下游
+  - **生成**（图片）：SDXL，调 8188
+  - **生成视频**：MiniMax H3，调 8190（尺寸 / 帧数 / 步数 / 种子；帧数按 `17k+5` 且 ≤158）
+  - **图片/素材**：URL、本地文件（≤2MB）、拖拽进节点
+- 多项目：顶部画布下拉可切换 / 新建 / 重命名 / 删除，全部存 localStorage
+- 交互：拖节点、连线、滚轮缩放、底部 Controls、自动保存
+- 后端代理（绕开 ComfyUI 的 Origin 403）：`/api/comfy/8188/*`、`/api/comfy/8190/*`
+  （`models` / `prompt` / `history/<id>` / `view`）；端口表见 `COMFY_PORTS`
 
 开发：
 
