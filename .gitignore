@@ -13,6 +13,9 @@ hub.machine.json
 *.log
 *.err
 
+# 画布前端（React）依赖
+/canvas-app/node_modules/
+
 # 本机环境
 .venv/
 venv/

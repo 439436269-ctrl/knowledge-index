@@ -200,16 +200,26 @@ python -m unittest discover -s tests -v
 
 ## AI 画布（2026-12-01）
 
-索引页顶部的「画布」tab（`/canvas.html`）是一个节点式无限画布，用于 AI 生图/生视频：
+索引页顶部的「画布」tab 是一个节点式无限画布，基于 **React + React Flow**，用于 AI 生图/生视频：
 
-- 节点：提示词 → 生成（调本机 ComfyUI）；图片节点可承接结果
-- 交互：拖节点、滚轮缩放、拖空白平移、输出端口拖到输入端口连线、localStorage 保存
+- 源码：`canvas-app/`（React 18 + `@xyflow/react` + Vite + TypeScript）
+- 构建产物：`web/canvas-app/`（`npm run build` 输出，已提交，静态托管即可用）
+- 访问：`/canvas-app/index.html`（索引页顶部 tab 直达）
+- 节点：提示词 → 生成（调本机 ComfyUI）；生成结果直接显示在节点里
+- 交互：拖节点、连线、滚轮缩放、底部 Controls、localStorage 自动保存
 - 生成工作流：SDXL（`CheckpointLoaderSimple → CLIPTextEncode ×2 → EmptyLatentImage → KSampler → VAEDecode → SaveImage`），模型/尺寸/步数/CFG/种子可调
-- 后端代理（绕开 ComfyUI 的 Origin 403）：
-  `GET /api/comfy/models`、`POST /api/comfy/prompt`、`GET /api/comfy/history/<id>`、`GET /api/comfy/view?...`
-- 目标 ComfyUI 地址：环境变量 `COMFY_BASE`，默认 `http://127.0.0.1:8188`
-- 选型说明：对比了 tldraw（React + 水印）、React Flow（React + 构建）、LiteGraph（Canvas2D）、ComfyArt（完整产品，适合 iframe 嵌入）；
-  本页要求能塞进现有零构建静态前端、又要接本地 ComfyUI，所以用 vanilla JS 自研轻量画布，后续可换 React Flow 或 iframe 嵌 ComfyArt。
+- 后端代理（绕开 ComfyUI 的 Origin 403）：`GET /api/comfy/models`、`POST /api/comfy/prompt`、`GET /api/comfy/history/<id>`、`GET /api/comfy/view?...`；目标地址 `COMFY_BASE` 默认 `http://127.0.0.1:8188`
+
+开发：
+
+```bash
+cd canvas-app
+npm install
+npm run dev      # Vite 开发服务器，/api 代理到 8787
+npm run build    # 输出到 ../web/canvas-app
+```
+
+选型说明：对比 tldraw（React + 水印）、React Flow（MIT、35.5k★，Dify/Langflow 在用）、LiteGraph（Canvas2D）、ComfyArt（完整产品，可 iframe 嵌入）后选 React Flow——节点是普通 React 组件，接本地 ComfyUI 与后续扩展视频/素材节点成本最低。
 
 ## 已知限制
 

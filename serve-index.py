@@ -343,6 +343,11 @@ class Handler(BaseHTTPRequestHandler):
                 if served is None:
                     return self._send(404, {"error": "not found"})
                 return self._send(200, served[1], served[0])
+            if path.startswith("/canvas-app/"):
+                served = serve_static(self.server.web_dir, path.lstrip("/"))
+                if served is None:
+                    return self._send(404, {"error": "not found"})
+                return self._send(200, served[1], served[0])
             if path.endswith(".html") and path != "/":
                 served = serve_static(self.server.web_dir, path.lstrip("/"))
                 if served is None:
