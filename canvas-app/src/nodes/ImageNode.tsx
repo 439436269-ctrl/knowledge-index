@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Handle, Position, type NodeProps } from "@xyflow/react";
+import { viewUrl } from "../api";
 
 export default function ImageNode({ id, data, selected }: NodeProps) {
   const [src, setSrc] = useState((data.src as string) || "");
@@ -12,10 +13,22 @@ export default function ImageNode({ id, data, selected }: NodeProps) {
   };
 
   const readFile = (file: File) => {
-    if (file.size > 2 * 1024 * 1024) {
-      window.alert("图片超过 2MB，建议改用 URL");
-      return;
-    }
+    const form = new FormData();
+    form.append("image", file);
+    form.append("overwrite", "true");
+    fetch("/api/upload/image", { method: "POST", body: form })
+      .then((res) => res.json())
+      .then((data: { name?: string; subfolder?: string }) => {
+        if (data && data.name) {
+          update(viewUrl({ filename: data.name, subfolder: data.subfolder || "", type: "input" }));
+        } else {
+          fallback(file);
+        }
+      })
+      .catch(() => fallback(file));
+  };
+
+  const fallback = (file: File) => {
     const reader = new FileReader();
     reader.onload = () => update(String(reader.result));
     reader.readAsDataURL(file);
@@ -45,7 +58,7 @@ export default function ImageNode({ id, data, selected }: NodeProps) {
             }}
           />
         </label>
-        <label className="field">本地文件（≤2MB）
+        <label className="field">本地文件（任意大小）
           <input
             className="nodrag"
             type="file"

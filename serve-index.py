@@ -437,6 +437,20 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         path = unquote(urlsplit(self.path).path)
+        if path == "/api/upload/image":
+            ctype = self.headers.get("Content-Type", "")
+            try:
+                size = int(self.headers.get("Content-Length", "0") or 0)
+            except ValueError:
+                size = 0
+            raw = self.rfile.read(size) if size else b""
+            req = urllib.request.Request(COMFY_BASE + "/upload/image", data=raw, method="POST")
+            req.add_header("Content-Type", ctype)
+            try:
+                with urllib.request.urlopen(req, timeout=120) as resp:
+                    return self._send(resp.status, resp.read(), "application/json; charset=utf-8")
+            except urllib.error.HTTPError as exc:
+                return self._send(exc.code, exc.read(), "application/json; charset=utf-8")
         try:
             body = self._json_body()
             index, manual = self._paths()
