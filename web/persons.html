@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>人物关系 · 本地知识索引</title>
+<style>
+  :root {
+    --bg: #0d1015; --panel: #141922; --panel-solid: #171c25;
+    --line: rgba(255,255,255,.08); --text: #e9ebef; --muted: #9aa3b2;
+    --accent: #6b8cff; --accent-soft: rgba(107,140,255,.14);
+    --warn: #ff9f6b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif; font-size: 13px;
+    background-image: radial-gradient(rgba(255,255,255,.045) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  .top {
+    display: flex; align-items: center; gap: 12px; padding: 14px 20px;
+    border-bottom: 1px solid var(--line); background: rgba(13,16,21,.85);
+    backdrop-filter: blur(10px); position: sticky; top: 0; z-index: 10;
+  }
+  .top h1 { font-size: 15px; margin: 0; font-weight: 600; }
+  .top .spacer { flex: 1; }
+  input, select, textarea, button { font: inherit; color: var(--text); }
+  input, select, textarea {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 9px;
+    padding: 7px 10px; outline: none;
+  }
+  input:focus, select:focus, textarea:focus { border-color: rgba(107,140,255,.55); }
+  button {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 9px;
+    padding: 7px 12px; cursor: pointer;
+  }
+  button:hover { background: #1d2430; }
+  button.primary { background: var(--accent-soft); border-color: rgba(107,140,255,.4); color: #c9d2ff; }
+  button.primary:hover { background: rgba(107,140,255,.25); }
+  .search { width: 240px; }
+  .stats { padding: 10px 20px; color: var(--muted); font-size: 12px; }
+  .layout { display: grid; grid-template-columns: minmax(340px, 1fr) minmax(360px, 1.1fr); gap: 16px; padding: 0 20px 40px; }
+  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+  .list { display: flex; flex-direction: column; gap: 10px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px;
+  }
+  .card-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .card-head strong { font-size: 15px; }
+  .alias { color: var(--muted); font-size: 12px; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .chip {
+    font-size: 11px; color: #c9d2ff; border: 1px solid rgba(107,140,255,.3);
+    background: var(--accent-soft); border-radius: 999px; padding: 1px 8px;
+  }
+  .rels { margin-top: 8px; display: flex; flex-direction: column; gap: 4px; }
+  .rel { color: var(--muted); font-size: 12px; display: flex; align-items: center; gap: 6px; }
+  .rel b { color: var(--text); font-weight: 500; }
+  .rel .del { margin-left: auto; color: #6b7280; cursor: pointer; border: 0; background: none; padding: 0 4px; }
+  .rel .del:hover { color: #ff8a8a; }
+  .note { margin-top: 6px; color: var(--muted); font-size: 12px; }
+  .card-actions { margin-top: 10px; display: flex; gap: 6px; }
+  .card-actions button { font-size: 12px; padding: 4px 9px; }
+  .empty { color: var(--muted); padding: 40px 0; text-align: center; }
+  .graph-wrap {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+    padding: 10px; position: sticky; top: 70px; height: min(72vh, 720px);
+  }
+  svg { width: 100%; height: 100%; display: block; }
+  .g-node circle { fill: #1b2230; stroke: rgba(107,140,255,.55); stroke-width: 1.2; }
+  .g-node text { fill: var(--text); font-size: 11px; text-anchor: middle; dominant-baseline: middle; }
+  .g-edge { stroke: rgba(255,255,255,.22); stroke-width: 1.1; }
+  .g-edge-label { fill: var(--muted); font-size: 9.5px; text-anchor: middle; paint-order: stroke; stroke: var(--bg); stroke-width: 3px; }
+  .g-empty { fill: var(--muted); font-size: 12px; text-anchor: middle; }
+  .dialog-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,.55); display: none;
+    align-items: center; justify-content: center; z-index: 50;
+  }
+  .dialog-backdrop.open { display: flex; }
+  .dialog {
+    width: min(440px, 92vw); background: var(--panel-solid); border: 1px solid var(--line);
+    border-radius: 16px; padding: 18px; box-shadow: 0 24px 60px rgba(0,0,0,.55);
+  }
+  .dialog h2 { margin: 0 0 12px; font-size: 15px; }
+  .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+  .field label { color: var(--muted); font-size: 12px; }
+  .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+  .hint { color: var(--muted); font-size: 11px; }
+  .toast {
+    position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%);
+    background: #10151d; border: 1px solid var(--line); border-radius: 10px;
+    padding: 8px 14px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 60;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+  <div class="top">
+    <a href="/">← 索引</a>
+    <h1>👪 人物关系</h1>
+    <span class="spacer"></span>
+    <input class="search" id="q" placeholder="搜索名字 / 别名 / 标签">
+    <button class="primary" id="add-person">＋ 新增人物</button>
+  </div>
+  <div class="stats" id="stats">加载中…</div>
+  <div class="layout">
+    <div class="list" id="list"></div>
+    <div class="graph-wrap"><svg id="graph" viewBox="0 0 640 640" preserveAspectRatio="xMidYMid meet"></svg></div>
+  </div>
+
+  <div class="dialog-backdrop" id="person-dialog">
+    <div class="dialog">
+      <h2 id="person-title">新增人物</h2>
+      <input type="hidden" id="person-id">
+      <div class="field"><label>姓名</label><input id="person-name" placeholder="如：何乐乐"></div>
+      <div class="field"><label>别名（逗号分隔）</label><input id="person-aliases" placeholder="如：乐乐, 阿乐"></div>
+      <div class="field"><label>标签（逗号分隔）</label><input id="person-tags" placeholder="如：家人, 朋友, 同事"></div>
+      <div class="field"><label>备注</label><textarea id="person-note" rows="2" placeholder="关系背景、称呼、生日等"></textarea></div>
+      <div class="dialog-actions">
+        <button id="person-cancel">取消</button>
+        <button class="primary" id="person-save">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="dialog-backdrop" id="rel-dialog">
+    <div class="dialog">
+      <h2>新增关系</h2>
+      <input type="hidden" id="rel-from">
+      <div class="field"><label>人物</label><input id="rel-from-name" readonly></div>
+      <div class="field"><label>关系</label>
+        <input id="rel-type" list="rel-types" placeholder="如：父亲 / 同事 / 朋友">
+        <datalist id="rel-types">
+          <option value="父亲"><option value="母亲"><option value="配偶"><option value="子女">
+          <option value="兄弟"><option value="姐妹"><option value="朋友"><option value="同事">
+          <option value="同学"><option value="其他">
+        </datalist>
+      </div>
+      <div class="field"><label>对方</label><select id="rel-to"></select></div>
+      <div class="field"><label>备注</label><input id="rel-note" placeholder="可选"></div>
+      <div class="dialog-actions">
+        <button id="rel-cancel">取消</button>
+        <button class="primary" id="rel-save">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  let data = { persons: [], relations: [] };
+  const $ = (id) => document.getElementById(id);
+  const toastEl = $("toast");
+  let toastTimer = 0;
+
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2200);
+  }
+
+  function esc(value) {
+    return String(value == null ? "" : value).replace(/[&<>"']/g, (c) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[c]);
+  }
+
+  function personById(id) {
+    return data.persons.find((p) => p.id === id);
+  }
+
+  function relationsOf(id) {
+    return data.relations.filter((r) => r.from === id || r.to === id);
+  }
+
+  async function api(path, options) {
+    const res = await fetch(path, Object.assign({ headers: { "Content-Type": "application/json" } }, options || {}));
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(body.error || res.status + " " + res.statusText);
+    return body;
+  }
+
+  function render() {
+    const q = $("q").value.trim().toLowerCase();
+    const persons = data.persons.filter((p) => {
+      if (!q) return true;
+      const hay = [p.name, p.note, ...(p.aliases || []), ...(p.tags || [])].join(" ").toLowerCase();
+      return hay.includes(q);
+    });
+    $("stats").textContent = `${data.persons.length} 位人物 · ${data.relations.length} 条关系` + (q ? ` · 匹配 ${persons.length}` : "");
+
+    const list = $("list");
+    if (!persons.length) {
+      list.innerHTML = `<div class="empty">${data.persons.length ? "没有匹配的人物" : "还没有人物，点右上角「＋ 新增人物」开始建立关系索引"}</div>`;
+    } else {
+      list.innerHTML = persons.map((p) => {
+        const rels = relationsOf(p.id).map((r) => {
+          const other = personById(r.from === p.id ? r.to : r.from);
+          const arrow = r.from === p.id ? "→" : "←";
+          const otherName = other ? other.name : "（已删除）";
+          return `<div class="rel"><span>${arrow}</span><b>${esc(r.type)}</b><span>${esc(otherName)}</span>
+            <button class="del" data-del-rel="${esc(r.id)}" title="删除关系">×</button></div>`;
+        }).join("");
+        return `<div class="card">
+          <div class="card-head"><strong>${esc(p.name)}</strong>
+            ${(p.aliases || []).length ? `<span class="alias">${esc((p.aliases || []).join(" / "))}</span>` : ""}</div>
+          ${(p.tags || []).length ? `<div class="chips">${(p.tags || []).map((t) => `<span class="chip">${esc(t)}</span>`).join("")}</div>` : ""}
+          ${p.note ? `<div class="note">${esc(p.note)}</div>` : ""}
+          <div class="rels">${rels || '<div class="rel">还没有关系</div>'}</div>
+          <div class="card-actions">
+            <button data-rel="${esc(p.id)}">＋ 关系</button>
+            <button data-edit="${esc(p.id)}">编辑</button>
+            <button data-del-person="${esc(p.id)}">删除</button>
+          </div>
+        </div>`;
+      }).join("");
+    }
+    renderGraph();
+  }
+
+  function renderGraph() {
+    const svg = $("graph");
+    const ns = "http://www.w3.org/2000/svg";
+    svg.innerHTML = "";
+    const persons = data.persons;
+    if (!persons.length) {
+      const t = document.createElementNS(ns, "text");
+      t.setAttribute("x", 320); t.setAttribute("y", 320); t.setAttribute("class", "g-empty");
+      t.textContent = "还没有人物";
+      svg.appendChild(t);
+      return;
+    }
+    const W = 640, H = 640, cx = W / 2, cy = H / 2;
+    const radius = persons.length === 1 ? 0 : 240;
+    const pos = {};
+    persons.forEach((p, i) => {
+      const angle = (Math.PI * 2 * i) / persons.length - Math.PI / 2;
+      pos[p.id] = { x: cx + radius * Math.cos(angle), y: cy + radius * Math.sin(angle) };
+    });
+
+    const gEdges = document.createElementNS(ns, "g");
+    const gNodes = document.createElementNS(ns, "g");
+    data.relations.forEach((r) => {
+      const a = pos[r.from], b = pos[r.to];
+      if (!a || !b) return;
+      const line = document.createElementNS(ns, "line");
+      line.setAttribute("x1", a.x); line.setAttribute("y1", a.y);
+      line.setAttribute("x2", b.x); line.setAttribute("y2", b.y);
+      line.setAttribute("class", "g-edge");
+      gEdges.appendChild(line);
+      const label = document.createElementNS(ns, "text");
+      label.setAttribute("x", (a.x + b.x) / 2);
+      label.setAttribute("y", (a.y + b.y) / 2 - 5);
+      label.setAttribute("class", "g-edge-label");
+      label.textContent = r.type;
+      gEdges.appendChild(label);
+    });
+    persons.forEach((p) => {
+      const g = document.createElementNS(ns, "g");
+      g.setAttribute("class", "g-node");
+      const c = document.createElementNS(ns, "circle");
+      c.setAttribute("cx", pos[p.id].x); c.setAttribute("cy", pos[p.id].y); c.setAttribute("r", 24);
+      const t = document.createElementNS(ns, "text");
+      t.setAttribute("x", pos[p.id].x); t.setAttribute("y", pos[p.id].y);
+      t.textContent = p.name.length > 6 ? p.name.slice(0, 6) + "…" : p.name;
+      g.appendChild(c); g.appendChild(t);
+      gNodes.appendChild(g);
+    });
+    svg.appendChild(gEdges);
+    svg.appendChild(gNodes);
+  }
+
+  function openPersonDialog(person) {
+    $("person-title").textContent = person ? "编辑人物" : "新增人物";
+    $("person-id").value = person ? person.id : "";
+    $("person-name").value = person ? person.name : "";
+    $("person-aliases").value = person ? (person.aliases || []).join(", ") : "";
+    $("person-tags").value = person ? (person.tags || []).join(", ") : "";
+    $("person-note").value = person ? (person.note || "") : "";
+    $("person-dialog").classList.add("open");
+    $("person-name").focus();
+  }
+
+  async function savePerson() {
+    const id = $("person-id").value;
+    const name = $("person-name").value.trim();
+    if (!name) return toast("姓名不能为空");
+    const payload = {
+      name,
+      aliases: $("person-aliases").value.split(/[,，]/).map((s) => s.trim()).filter(Boolean),
+      tags: $("person-tags").value.split(/[,，]/).map((s) => s.trim()).filter(Boolean),
+      note: $("person-note").value.trim(),
+    };
+    try {
+      if (id) await api("/api/persons/" + encodeURIComponent(id), { method: "PATCH", body: JSON.stringify(payload) });
+      else await api("/api/persons", { method: "POST", body: JSON.stringify(payload) });
+      $("person-dialog").classList.remove("open");
+      await load();
+      toast(id ? "已保存" : "已新增");
+    } catch (err) { toast("保存失败：" + err.message); }
+  }
+
+  function openRelDialog(fromId) {
+    const from = personById(fromId);
+    if (!from) return;
+    $("rel-from").value = fromId;
+    $("rel-from-name").value = from.name;
+    $("rel-type").value = "";
+    $("rel-note").value = "";
+    const select = $("rel-to");
+    select.innerHTML = data.persons.filter((p) => p.id !== fromId)
+      .map((p) => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("");
+    if (!select.options.length) return toast("至少需要两位人物");
+    $("rel-dialog").classList.add("open");
+    $("rel-type").focus();
+  }
+
+  async function saveRel() {
+    const from = $("rel-from").value;
+    const to = $("rel-to").value;
+    const type = $("rel-type").value.trim();
+    if (!type) return toast("关系不能为空");
+    try {
+      await api("/api/relations", { method: "POST", body: JSON.stringify({ from, to, type, note: $("rel-note").value.trim() }) });
+      $("rel-dialog").classList.remove("open");
+      await load();
+      toast("已添加关系");
+    } catch (err) { toast("添加失败：" + err.message); }
+  }
+
+  async function deletePerson(id) {
+    const person = personById(id);
+    if (!person) return;
+    if (!confirm(`删除「${person.name}」及其全部关系？`)) return;
+    try {
+      await api("/api/persons/" + encodeURIComponent(id), { method: "DELETE" });
+      await load();
+      toast("已删除");
+    } catch (err) { toast("删除失败：" + err.message); }
+  }
+
+  async function deleteRel(id) {
+    try {
+      await api("/api/relations/" + encodeURIComponent(id), { method: "DELETE" });
+      await load();
+      toast("已删除关系");
+    } catch (err) { toast("删除失败：" + err.message); }
+  }
+
+  async function load() {
+    try {
+      data = await api("/api/persons");
+      render();
+    } catch (err) {
+      $("stats").textContent = "加载失败：" + err.message;
+    }
+  }
+
+  $("add-person").addEventListener("click", () => openPersonDialog(null));
+  $("q").addEventListener("input", render);
+  $("person-cancel").addEventListener("click", () => $("person-dialog").classList.remove("open"));
+  $("person-save").addEventListener("click", savePerson);
+  $("rel-cancel").addEventListener("click", () => $("rel-dialog").classList.remove("open"));
+  $("rel-save").addEventListener("click", saveRel);
+  $("list").addEventListener("click", (event) => {
+    const target = event.target.closest("button");
+    if (!target) return;
+    const rel = target.getAttribute("data-rel");
+    const edit = target.getAttribute("data-edit");
+    const delPerson = target.getAttribute("data-del-person");
+    const delRel = target.getAttribute("data-del-rel");
+    if (rel) openRelDialog(rel);
+    else if (edit) openPersonDialog(personById(edit));
+    else if (delPerson) deletePerson(delPerson);
+    else if (delRel) deleteRel(delRel);
+  });
+  [["person-dialog"], ["rel-dialog"]].forEach(([id]) => {
+    $(id).addEventListener("click", (event) => {
+      if (event.target === $(id)) $(id).classList.remove("open");
+    });
+  });
+
+  load();
+})();
+</script>
+</body>
+</html>

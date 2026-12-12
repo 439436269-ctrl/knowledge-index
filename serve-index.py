@@ -43,9 +43,11 @@ if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 import search_engine  # noqa: E402
 import dashboard  # noqa: E402
+import persons  # noqa: E402
 
 DEFAULT_INDEX = os.path.join(ROOT, "index.json")
 DEFAULT_MANUAL = os.path.join(ROOT, "manual.json")
+DEFAULT_PERSONS = os.path.join(ROOT, "persons.json")
 CST = timezone(timedelta(hours=8))
 MAX_BODY = 1 << 20
 COMFY_PORTS = {
@@ -380,6 +382,17 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/categories":
                 index, manual = self._paths()
                 return self._send(200, categories_summary(index, manual))
+            if path == "/api/persons":
+                data = persons.load(self.server.persons_path)
+                q = (query.get("q") or [""])[0]
+                found = persons.search(data, q)
+                return self._send(200, {
+                    "generated_at": data.get("generated_at"),
+                    "persons": found,
+                    "relations": data.get("relations", []),
+                })
+            if path == "/api/persons/graph":
+                return self._send(200, persons.graph(persons.load(self.server.persons_path)))
             if path == "/api/comfy/models":
                 code, data = self._comfy_models()
                 return self._send(code, data)
@@ -453,6 +466,45 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(exc.code, exc.read(), "application/json; charset=utf-8")
         try:
             body = self._json_body()
+            if path == "/api/persons":
+                name = str(body.get("name", "")).strip()
+                if not name:
+                    raise ValueError("name 不能为空")
+                data = persons.load(self.server.persons_path)
+                person = {
+                    "id": persons.new_id("p"),
+                    "name": name[:80],
+                    "aliases": clean_tags(body.get("aliases")),
+                    "tags": clean_tags(body.get("tags")),
+                    "note": str(body.get("note", ""))[:2000],
+                    "created_at": now_iso(),
+                }
+                data["persons"].append(person)
+                persons.save(self.server.persons_path, data)
+                return self._send(201, person)
+            if path == "/api/relations":
+                from_id = str(body.get("from", "")).strip()
+                to_id = str(body.get("to", "")).strip()
+                rel_type = str(body.get("type", "")).strip()
+                if not from_id or not to_id or not rel_type:
+                    raise ValueError("from / to / type 不能为空")
+                if from_id == to_id:
+                    raise ValueError("不能和自己建立关系")
+                data = persons.load(self.server.persons_path)
+                ids = {p.get("id") for p in data.get("persons", [])}
+                if from_id not in ids or to_id not in ids:
+                    raise ValueError("人物不存在")
+                rel = {
+                    "id": persons.new_id("r"),
+                    "from": from_id,
+                    "to": to_id,
+                    "type": rel_type[:40],
+                    "note": str(body.get("note", ""))[:1000],
+                    "created_at": now_iso(),
+                }
+                data["relations"].append(rel)
+                persons.save(self.server.persons_path, data)
+                return self._send(201, rel)
             index, manual = self._paths()
             if path == "/api/manual":
                 entry = manual_entry(body)
@@ -489,8 +541,48 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_PATCH(self):
         path = unquote(urlsplit(self.path).path)
-        m = re.fullmatch(r"/api/manual/(.+)", path)
         try:
+            pm = re.fullmatch(r"/api/persons/(.+)", path)
+            if pm:
+                ident = pm.group(1)
+                body = self._json_body()
+                data = persons.load(self.server.persons_path)
+                person = next((p for p in data["persons"] if p.get("id") == ident), None)
+                if not person:
+                    return self._send(404, {"error": "没有这个人物"})
+                if "name" in body:
+                    name = str(body["name"]).strip()
+                    if not name:
+                        raise ValueError("name 不能为空")
+                    person["name"] = name[:80]
+                if "aliases" in body:
+                    person["aliases"] = clean_tags(body["aliases"])
+                if "tags" in body:
+                    person["tags"] = clean_tags(body["tags"])
+                if "note" in body:
+                    person["note"] = str(body["note"])[:2000]
+                person["updated_at"] = now_iso()
+                persons.save(self.server.persons_path, data)
+                return self._send(200, person)
+            rm = re.fullmatch(r"/api/relations/(.+)", path)
+            if rm:
+                ident = rm.group(1)
+                body = self._json_body()
+                data = persons.load(self.server.persons_path)
+                rel = next((r for r in data["relations"] if r.get("id") == ident), None)
+                if not rel:
+                    return self._send(404, {"error": "没有这个关系"})
+                if "type" in body:
+                    rel_type = str(body["type"]).strip()
+                    if not rel_type:
+                        raise ValueError("type 不能为空")
+                    rel["type"] = rel_type[:40]
+                if "note" in body:
+                    rel["note"] = str(body["note"])[:1000]
+                rel["updated_at"] = now_iso()
+                persons.save(self.server.persons_path, data)
+                return self._send(200, rel)
+            m = re.fullmatch(r"/api/manual/(.+)", path)
             if not m:
                 return self._send(404, {"error": "not found"})
             ident = m.group(1)
@@ -527,6 +619,27 @@ class Handler(BaseHTTPRequestHandler):
     def do_DELETE(self):
         path = unquote(urlsplit(self.path).path)
         try:
+            pm = re.fullmatch(r"/api/persons/(.+)", path)
+            if pm:
+                ident = pm.group(1)
+                data = persons.load(self.server.persons_path)
+                before = len(data["persons"])
+                data["persons"] = [p for p in data["persons"] if p.get("id") != ident]
+                if len(data["persons"]) == before:
+                    return self._send(404, {"error": "没有这个人物"})
+                data["relations"] = [r for r in data["relations"] if r.get("from") != ident and r.get("to") != ident]
+                persons.save(self.server.persons_path, data)
+                return self._send(200, {"deleted": ident})
+            rm = re.fullmatch(r"/api/relations/(.+)", path)
+            if rm:
+                ident = rm.group(1)
+                data = persons.load(self.server.persons_path)
+                before = len(data["relations"])
+                data["relations"] = [r for r in data["relations"] if r.get("id") != ident]
+                if len(data["relations"]) == before:
+                    return self._send(404, {"error": "没有这个关系"})
+                persons.save(self.server.persons_path, data)
+                return self._send(200, {"deleted": ident})
             m = re.fullmatch(r"/api/manual/(.+)", path)
             if m:
                 ident = m.group(1)
@@ -557,6 +670,8 @@ def main() -> int:
     parser.add_argument("--port", type=int, default=8787)
     parser.add_argument("--index", default=DEFAULT_INDEX)
     parser.add_argument("--manual", default=DEFAULT_MANUAL)
+    parser.add_argument("--persons", default=DEFAULT_PERSONS,
+                        help="人物关系索引 JSON（人物 + 关系）")
     parser.add_argument("--web-dir", default=os.path.join(ROOT, "web"),
                         help="前端静态目录（与索引/API 分离，可单独替换）")
     args = parser.parse_args()
@@ -566,6 +681,7 @@ def main() -> int:
     server = ThreadingHTTPServer((args.host, args.port), Handler)
     server.index_path = args.index
     server.manual_path = args.manual
+    server.persons_path = args.persons
     server.web_dir = args.web_dir
     print(f"knowledge index service: http://{args.host}:{args.port}/", flush=True)
     try:

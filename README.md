@@ -198,6 +198,27 @@ python -m unittest discover -s tests -v
   `hub.machine.json`、`devices.json`、`known.json` 与该目录的 `README.md`（含恢复路径）。
 - 原则：公开仓库 = 代码；本机 + 极空间 = 数据。含本机路径/设备信息的文件不要推到公开仓库。
 
+## 人物关系索引（2026-12-13）
+
+在知识索引基础上增加人物与关系的本地索引，页面 `/persons.html`（顶部「人物」tab）。
+
+- **数据文件**：`persons.json`（默认同目录；本机用 `--persons D:\dsh-workspace\registry\persons.json`），结构：
+
+  ```json
+  {"generated_at": "...",
+   "persons": [{"id":"p-...","name":"张一","aliases":[],"tags":[],"note":"","created_at":"..."}],
+   "relations": [{"id":"r-...","from":"p-1","to":"p-2","type":"兄弟","note":"","created_at":"..."}]}
+  ```
+
+- **API**：
+  - `GET /api/persons?q=` 按名字/别名/标签/备注过滤
+  - `GET /api/persons/graph` 节点 + 边（供可视化）
+  - `POST /api/persons`、`PATCH /api/persons/<id>`、`DELETE /api/persons/<id>`（删除人物会连带删除相关关系）
+  - `POST /api/relations`、`PATCH /api/relations/<id>`、`DELETE /api/relations/<id>`
+- **页面能力**：人物卡片（别名 / 标签 / 备注 / 关系列表）、搜索过滤、新建/编辑/删除人物、添加/删除关系、右侧 SVG 圆形关系图。
+- **数据边界**：`persons.json` 只在本机与极空间，不进公开仓库（`.gitignore` 排除）；每日 12:30 备份任务已纳入该文件。
+- **启动**：`python serve-index.py --index <index.json> --manual <manual.json> --persons D:\dsh-workspace\registry\persons.json --web-dir web`
+
 ## AI 画布（2026-12-01）
 
 索引页顶部的「画布」tab 是一个节点式无限画布，基于 **React + React Flow**，用于 AI 生图/生视频：

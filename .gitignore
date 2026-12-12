@@ -6,6 +6,7 @@ __pycache__/
 /index.json
 /INDEX.md
 /manual.json
+/persons.json
 /index.qingliu-pending.json
 *.bak*
 config.machine.json
